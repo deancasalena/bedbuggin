@@ -51,7 +51,7 @@ input::placeholder { color: var(--soft); opacity: .7; }
 .signin { display: grid; gap: 6px; border-top: 1px solid var(--hair); padding-top: 16px; }
 
 /* the stage */
-.stage { margin: 0; min-width: 0; }
+.stage { margin: 0; min-width: 0; align-self: center; }   /* beside the taller form, sit in the middle of the row */
 .scene { display: block; width: 100%; max-width: 500px; margin: 0 auto; height: auto; overflow: visible; }
 /* Zero-specificity defaults, so any class below wins; fill="" and stroke="" attributes are left alone. */
 :where(.scene :is(path, rect, circle, ellipse, line)) { vector-effect: non-scaling-stroke; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
