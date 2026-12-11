@@ -159,15 +159,11 @@ export default function App() {
   return (
     <>
       <header className="mast">
-        <div className="mast-top">
-          <span>San Francisco, Calif.</span>
-          <span>Durable Agents Hack Day · December 11, 2026</span>
-          <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
-            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko${conn.loginRequired && !signedIn ? " · passphrase needed" : ""}` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
-          </span>
-        </div>
-        <div className="mast-title">bedbuggin</div>
-        <div className="mast-sub">Three agents check the rent, the bed bugs and the web, and never pay for the same lookup twice</div>
+        <a className="mast-title" href="./">bedbuggin</a>
+        <span className="mast-sub">Three agents check the rent, the bed bugs and the web</span>
+        <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
+          {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko${conn.loginRequired && !signedIn ? " · passphrase needed" : ""}` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
+        </span>
       </header>
 
       <main>
