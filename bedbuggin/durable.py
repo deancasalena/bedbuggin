@@ -205,11 +205,48 @@ class Collected:
     ok: bool = True
 
 
+def current_message(prompt: str) -> str:
+    """The renter's newest message. Nasiko sends follow-ups as the conversation
+    so far plus "Current message: ...", so the history must not be mistaken for
+    what was just asked (an old "#crash" would crash the run again)."""
+    marker = "Current message:"
+    return prompt.rsplit(marker, 1)[1].strip() if marker in prompt else prompt.strip()
+
+
+def _turn_key(skey: str) -> str:
+    return f"turn-{skey}"
+
+
+def remember_turn(skey: str, instance_id: str) -> None:
+    """Note this conversation's newest turn in the Diagrid state store, so a
+    "continue" after a crash finds it even when it arrives before the resumed
+    run asks for help (and even though this process has just restarted)."""
+    try:
+        from . import ledger
+
+        st = ledger.store()
+        _, etag = st.get(_turn_key(skey))
+        st.put(_turn_key(skey), {"workflow": instance_id}, etag)
+    except Exception as e:  # bookkeeping only
+        log.warning("could not note the turn for %s (%s)", skey, e)
+
+
+def last_turn(skey: str) -> str | None:
+    try:
+        from . import ledger
+
+        doc, _ = ledger.store().get(_turn_key(skey))
+        return (doc or {}).get("workflow")
+    except Exception:
+        return None
+
+
 class DurableAgent:
     def __init__(self) -> None:
         self._runner: Runner | None = None
         self._histories: dict[str, list[Message]] = {}
         self._live: set[str] = set()  # instance ids a request in this process is waiting on
+        self._answered: set[str] = set()  # turns whose answer this process already returned
 
     def start(self) -> None:
         missing = missing_env()
@@ -260,8 +297,19 @@ class DurableAgent:
         # A question from this conversation was interrupted by a crash and is
         # waiting for a live flow: this request provides it. Return that answer.
         orphan = recovery.waiting_workflow(skey)
+        said = current_message(prompt)
+        if not orphan and said.lower().rstrip(".!") == "continue":
+            # "continue" can arrive before the resumed run is waiting for it. Find
+            # the conversation's newest turn: if it hasn't been answered here, this
+            # request finishes it instead of starting a new question.
+            last = last_turn(skey)
+            if last and last not in self._answered:
+                state = await asyncio.to_thread(client.get_workflow_state, last, fetch_payloads=False)
+                if state is not None and state.runtime_status.name not in LOST:
+                    orphan = last
         if orphan:
             orphan = trace.parent_id(orphan)  # an agent is waiting; the answer comes from its turn
+            self._answered.add(orphan)
             log.warning("RECOVERY: turn attach workflow=%s (\"continue\" picked up an interrupted question)", orphan)
             question, answer = await self._result(orphan, with_question=True)
             self._remember(session_id, question or prompt, answer)
@@ -290,9 +338,10 @@ class DurableAgent:
                     "agent_workflow": r.workflow_name}
         instance_id = instance_id or trace.workflow_id(session_id, traceparent)
         ids = [instance_id, *(trace.child_id(instance_id, n) for n in range(1, len(ORDER) + 1))]
-        if CRASH_DEMO and "#crash" in prompt:
+        if CRASH_DEMO and "#crash" in said:
             _started_here.update(ids)
         _begun_here.update(ids)
+        await asyncio.to_thread(remember_turn, skey, instance_id)
         log.info("turn start workflow=%s traceparent=%s", instance_id, "yes" if traceparent else "MISSING")
         self._live.add(instance_id)
         try:
@@ -303,6 +352,7 @@ class DurableAgent:
                 instance_id=instance_id,
             )
             _, answer = await self._result(instance_id)
+            self._answered.add(instance_id)
         finally:
             self._live.discard(instance_id)
         self._remember(session_id, prompt, answer)
