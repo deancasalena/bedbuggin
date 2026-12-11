@@ -1,861 +1,860 @@
 {
-    "found": true,
-    "listing": {
-        "address": "640 Eddy St, San Francisco, CA 94109",
-        "asking_rent": 2300.0,
-        "bedrooms": null,
-        "bathrooms": null,
-        "sqft": null,
-        "year_built": null,
-        "property_type": null,
-        "units_in_building": null,
-        "last_sale_date": null,
-        "last_sale_price": null,
-        "owner_occupied": null,
-        "estimate": 1950,
-        "estimate_low": 1660,
-        "estimate_high": 2240
+  "found": true,
+  "listing": {
+    "address": "111 Jones St, San Francisco, CA 94102",
+    "asking_rent": 2600.0,
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "sqft": null,
+    "year_built": null,
+    "property_type": "Apartment",
+    "units_in_building": null,
+    "last_sale_date": null,
+    "last_sale_price": null,
+    "owner_occupied": null,
+    "estimate": 2170,
+    "estimate_low": 1820,
+    "estimate_high": 2520
+  },
+  "owners": [],
+  "comparables": [
+    {
+      "address": "50 Jones St, San Francisco, CA 94102",
+      "rent": 2768,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "sqft": 420,
+      "miles": 0.05,
+      "similarity": 0.997
     },
-    "owners": [],
-    "comparables": [
-        {
-            "address": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-            "rent": 1895,
-            "bedrooms": 0,
-            "bathrooms": 1,
-            "sqft": null,
-            "miles": 0.08,
-            "similarity": 0.993
-        },
-        {
-            "address": "315 Hyde St, San Francisco, CA 94109",
-            "rent": 2650,
-            "bedrooms": 0,
-            "bathrooms": 1,
-            "sqft": 942,
-            "miles": 0.12,
-            "similarity": 0.991
-        },
-        {
-            "address": "366 Golden Gate Ave, San Francisco, CA 94102",
-            "rent": 1200,
-            "bedrooms": 0,
-            "bathrooms": 1,
-            "sqft": null,
-            "miles": 0.14,
-            "similarity": 0.99
-        },
-        {
-            "address": "888 Ofarrell St, San Francisco, CA 94109",
-            "rent": 2405,
-            "bedrooms": 0,
-            "bathrooms": 1,
-            "sqft": 395,
-            "miles": 0.13,
-            "similarity": 0.99
-        },
-        {
-            "address": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-            "rent": 1595,
-            "bedrooms": 0,
-            "bathrooms": 1,
-            "sqft": 190,
-            "miles": 0.11,
-            "similarity": 0.989
-        }
-    ],
-    "bed_bug_complaints": {
-        "same_building": 1,
-        "nearby_total": 26,
-        "within_metres": 150,
-        "most_recent": "2026-10-19",
-        "reports_shown": [
-            {
-                "id": "202000201108",
-                "date": "2026-10-19",
-                "status": "Closed",
-                "address": "825 Polk St",
-                "meters_away": 141,
-                "same_building": false
-            },
-            {
-                "id": "101004020377",
-                "date": "2026-05-08",
-                "status": "Closed",
-                "address": "550 Larkin St",
-                "meters_away": 107,
-                "same_building": false
-            },
-            {
-                "id": "101002213954",
-                "date": "2025-07-07",
-                "status": "Closed",
-                "address": "743 Polk St",
-                "meters_away": 107,
-                "same_building": false
-            },
-            {
-                "id": "101001146121",
-                "date": "2024-12-10",
-                "status": "Closed",
-                "address": "670 Eddy St",
-                "meters_away": 50,
-                "same_building": false
-            },
-            {
-                "id": "101000600815",
-                "date": "2024-08-26",
-                "status": "Closed",
-                "address": "666 Ellis St",
-                "meters_away": 141,
-                "same_building": false
-            },
-            {
-                "id": "17429535",
-                "date": "2023-10-16",
-                "status": "Closed",
-                "address": "684 Ellis St",
-                "meters_away": 121,
-                "same_building": false
-            },
-            {
-                "id": "13258044",
-                "date": "2020-12-15",
-                "status": "Closed",
-                "address": "655 Ellis St",
-                "meters_away": 147,
-                "same_building": false
-            },
-            {
-                "id": "13108297",
-                "date": "2020-11-05",
-                "status": "Closed",
-                "address": "655 Ellis St",
-                "meters_away": 147,
-                "same_building": false
-            }
-        ]
+    {
+      "address": "174 Turk St, San Francisco, CA 94102",
+      "rent": 1695,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "sqft": null,
+      "miles": 0.07,
+      "similarity": 0.996
     },
-    "web": [
-        {
-            "title": "Residents of Eddy Street, San Francisco, California: who are they and what are their concerns? \u2014 Neighbor.Report",
-            "url": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
-            "published": null,
-            "excerpt": "Read the recent reports submitted by our community members to get a better idea of living in the neighborhood.\n\n...\n\n## Recent 311 Reports\n\n...\n\nHot water lack of hot water. The agency responsible for solving this issue is DBI - Housing Inspection. Issue status: closed on May 12, 2025. With notice Accepted - To view the status, https://dbiweb02.sfgov.org/dbipts/default.aspx?page=AddressComplaint&ComplaintNo=202537539. It took 19 hours and 23 minutes to solve the problem. Address: 1367 Eddy St, S"
-        },
-        {
-            "title": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
-            "url": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
-            "published": null,
-            "excerpt": "# 640 Eddy St, #642, San Francisco, CA 94109 Property Records\n\n San Francisco City property record for 640 Eddy St, #642, San Francisco, CA 94109 \n\n## Property Summary\n\n| Property Type | Apartments (5+ Units) |\n| --- | --- |\n| Details | 24 ba \u00b7 23,019 sqft \u00b7 built 1907 |\n| Lot Size | 0.189 acres (8,250 sqft) |\n| Owner | Company Name on File |\n| Last Sale | $1,400,000 (Oct 1998) |\n| Tax Bill | $35,332 (2025) |\n| APN | 0740-010 |\n\n## Property Details\n\n...\n\n| Primary APN | 0740-010 |\n\n...\n\n### Inte"
-        },
-        {
-            "title": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
-            "url": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
-            "published": null,
-            "excerpt": "## General Information \n\nAddress\n\nPrimary address 640 Eddy St San Francisco, CA 94109\n\nAlternate address(es) 642 Eddy St\n\nZip code 94109\n\nNeighborhood Tenderloin\n\n...\n\nMunicipality City of San\n\n...\n\nBuilding\n\nProperty type Apartment\n\n...\n\nUnits 32"
-        },
-        {
-            "title": "640-642 Eddy St",
-            "url": "https://augrented.com/sf/0740010-640-642-eddy-st",
-            "published": null,
-            "excerpt": "# 640-642 Eddy St\n\nAugrented LLM Index \u00b7 Augrented Skill\n\nTenderloin, San Francisco, CA 94109 \u00b7 Blocklot `0740010` \u00b7 32 units \u00b7 3 floors \u00b7 Built 1907\n\n---\n\n## 12-Month Maintenance Forecast\n\n12-month risk: 82% (High failure risk)\nPredicted risk: High failure risk (82%)\nNeighborhood percentile: 66th of 172 buildings in Tenderloin; 115 have a higher predicted risk. Rated Lower risk \u2014 the band is relative to this neighborhood.\nRecord: 1 DBI violations on file over 7 years, against the Tenderloin ave"
-        }
-    ],
-    "verdict": {
-        "comparable_median": 1895,
-        "asking_rent": 2300.0,
-        "estimate": 1950,
-        "percent_vs_estimate": 17.9,
-        "dollars_vs_estimate": 350,
-        "comparables_cheaper_than_asking": 3,
-        "comparables_total": 5,
-        "bed_bug_warning": "1 bed bug complaint(s) on record at this building",
-        "call": "RIP-OFF",
-        "why": "asking is 17.9% above the estimate; the estimate's range is $1,660-$2,240"
+    {
+      "address": "205 Jones St, San Francisco, CA 94102",
+      "rent": 1470,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "sqft": null,
+      "miles": 0.06,
+      "similarity": 0.996
     },
-    "receipt": {
-        "lookups": [
-            {
-                "source": "property_record",
-                "what": "RentCast property record",
-                "paid": 0,
-                "bought_by_process": "2bd2f1b2",
-                "bought_at": "2026-12-11T20:44:20Z",
-                "reused_after_restart": 3,
-                "simulated": false
-            },
-            {
-                "source": "rent_estimate",
-                "what": "RentCast rent estimate + comparables",
-                "paid": 0.2,
-                "bought_by_process": "2bd2f1b2",
-                "bought_at": "2026-12-11T20:44:23Z",
-                "reused_after_restart": 5,
-                "simulated": false
-            },
-            {
-                "source": "bedbug_reports",
-                "what": "SF 311 bed bug complaints",
-                "paid": 0,
-                "bought_by_process": "ca766d0c",
-                "bought_at": "2026-12-11T20:47:12Z",
-                "reused_after_restart": 3,
-                "simulated": false
-            },
-            {
-                "source": "web_search",
-                "what": "Exa web search",
-                "paid": 0.007,
-                "bought_by_process": "ca766d0c",
-                "bought_at": "2026-12-11T20:47:16Z",
-                "reused_after_restart": 3,
-                "simulated": false
-            }
-        ],
-        "total_paid": 0.207,
-        "times_a_restart_would_have_paid_again": 14,
-        "saved_by_not_paying_twice": 1.021,
-        "crashes_survived": [
-            {
-                "process_that_died": "17e56369",
-                "died_after_step": "rent_estimate",
-                "at": "2026-12-11T21:45:00Z",
-                "cause": "CRASH_DEMO: the agent killed its own process (os._exit) to simulate an out-of-memory kill"
-            }
-        ],
-        "this_process": "740e58ed",
-        "processes_involved": [
-            "17e56369",
-            "2bd2f1b2",
-            "3f500ac2",
-            "ca766d0c"
-        ]
+    {
+      "address": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+      "rent": 1995,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "sqft": 224,
+      "miles": 0.08,
+      "similarity": 0.995
     },
-    "graph": {
-        "nodes": [
-            {
-                "id": "640-eddy-st-san-francisco-ca-94109",
-                "type": "Listing",
-                "label": "640 Eddy St, San Francisco, CA 94109"
-            },
-            {
-                "id": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "Purchase",
-                "label": "Exa web search",
-                "props": {
-                    "bought_at": "2026-12-11T20:47:16Z",
-                    "id": "640-eddy-st-san-francisco-ca-94109/web_search",
-                    "paid": 0.007,
-                    "process": "ca766d0c",
-                    "reused": 3,
-                    "simulated": false,
-                    "source": "web_search",
-                    "what": "Exa web search"
-                }
-            },
-            {
-                "id": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "Purchase",
-                "label": "RentCast rent estimate + comparables",
-                "props": {
-                    "bought_at": "2026-12-11T20:44:23Z",
-                    "id": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                    "paid": 0.2,
-                    "process": "2bd2f1b2",
-                    "reused": 5,
-                    "simulated": false,
-                    "source": "rent_estimate",
-                    "what": "RentCast rent estimate + comparables"
-                }
-            },
-            {
-                "id": "640-eddy-st-san-francisco-ca-94109/property_record",
-                "type": "Purchase",
-                "label": "RentCast property record",
-                "props": {
-                    "bought_at": "2026-12-11T20:44:20Z",
-                    "id": "640-eddy-st-san-francisco-ca-94109/property_record",
-                    "paid": 0.0,
-                    "process": "2bd2f1b2",
-                    "reused": 3,
-                    "simulated": false,
-                    "source": "property_record",
-                    "what": "RentCast property record"
-                }
-            },
-            {
-                "id": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "Purchase",
-                "label": "SF 311 bed bug complaints",
-                "props": {
-                    "bought_at": "2026-12-11T20:47:12Z",
-                    "id": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                    "paid": 0.0,
-                    "process": "ca766d0c",
-                    "reused": 3,
-                    "simulated": false,
-                    "source": "bedbug_reports",
-                    "what": "SF 311 bed bug complaints"
-                }
-            },
-            {
-                "id": "8037435",
-                "type": "Complaint",
-                "label": "664 Larkin St",
-                "props": {
-                    "address": "664 Larkin St",
-                    "date": "2017-09-19",
-                    "id": "8037435",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "8050140",
-                "type": "Complaint",
-                "label": "664 Larkin St",
-                "props": {
-                    "address": "664 Larkin St",
-                    "date": "2017-09-21",
-                    "id": "8050140",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "10896778",
-                "type": "Complaint",
-                "label": "710 Ellis St",
-                "props": {
-                    "address": "710 Ellis St",
-                    "date": "2019-05-22",
-                    "id": "10896778",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "13108297",
-                "type": "Complaint",
-                "label": "655 Ellis St",
-                "props": {
-                    "address": "655 Ellis St",
-                    "date": "2020-11-05",
-                    "id": "13108297",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "13258044",
-                "type": "Complaint",
-                "label": "655 Ellis St",
-                "props": {
-                    "address": "655 Ellis St",
-                    "date": "2020-12-15",
-                    "id": "13258044",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "17429535",
-                "type": "Complaint",
-                "label": "684 Ellis St",
-                "props": {
-                    "address": "684 Ellis St",
-                    "date": "2023-10-16",
-                    "id": "17429535",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "101000600815",
-                "type": "Complaint",
-                "label": "666 Ellis St",
-                "props": {
-                    "address": "666 Ellis St",
-                    "date": "2024-08-26",
-                    "id": "101000600815",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "101001146121",
-                "type": "Complaint",
-                "label": "670 Eddy St",
-                "props": {
-                    "address": "670 Eddy St",
-                    "date": "2024-12-10",
-                    "id": "101001146121",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "101002213954",
-                "type": "Complaint",
-                "label": "743 Polk St",
-                "props": {
-                    "address": "743 Polk St",
-                    "date": "2025-07-07",
-                    "id": "101002213954",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "101004020377",
-                "type": "Complaint",
-                "label": "550 Larkin St",
-                "props": {
-                    "address": "550 Larkin St",
-                    "date": "2026-05-08",
-                    "id": "101004020377",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "202000201108",
-                "type": "Complaint",
-                "label": "825 Polk St",
-                "props": {
-                    "address": "825 Polk St",
-                    "date": "2026-10-19",
-                    "id": "202000201108",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "12207917",
-                "type": "Complaint",
-                "label": "640 Eddy St",
-                "props": {
-                    "address": "640 Eddy St",
-                    "date": "2020-03-12",
-                    "id": "12207917",
-                    "kind": "bed bugs",
-                    "status": "Closed"
-                }
-            },
-            {
-                "id": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-                "type": "Comparable",
-                "label": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-                "props": {
-                    "address": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-                    "bathrooms": 1,
-                    "bedrooms": 0,
-                    "listed": "2026-12-07",
-                    "rent": 1595,
-                    "sqft": 190
-                }
-            },
-            {
-                "id": "366 Golden Gate Ave, San Francisco, CA 94102",
-                "type": "Comparable",
-                "label": "366 Golden Gate Ave, San Francisco, CA 94102",
-                "props": {
-                    "address": "366 Golden Gate Ave, San Francisco, CA 94102",
-                    "bathrooms": 1,
-                    "bedrooms": 0,
-                    "listed": "2026-09-30",
-                    "rent": 1200
-                }
-            },
-            {
-                "id": "888 Ofarrell St, San Francisco, CA 94109",
-                "type": "Comparable",
-                "label": "888 Ofarrell St, San Francisco, CA 94109",
-                "props": {
-                    "address": "888 Ofarrell St, San Francisco, CA 94109",
-                    "bathrooms": 1,
-                    "bedrooms": 0,
-                    "listed": "2024-04-12",
-                    "rent": 2405,
-                    "sqft": 395
-                }
-            },
-            {
-                "id": "315 Hyde St, San Francisco, CA 94109",
-                "type": "Comparable",
-                "label": "315 Hyde St, San Francisco, CA 94109",
-                "props": {
-                    "address": "315 Hyde St, San Francisco, CA 94109",
-                    "bathrooms": 1,
-                    "bedrooms": 0,
-                    "listed": "2026-10-16",
-                    "rent": 2650,
-                    "sqft": 942
-                }
-            },
-            {
-                "id": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-                "type": "Comparable",
-                "label": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-                "props": {
-                    "address": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-                    "bathrooms": 1,
-                    "bedrooms": 0,
-                    "listed": "2026-11-25",
-                    "rent": 1895
-                }
-            },
-            {
-                "id": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
-                "type": "WebPage",
-                "label": "Residents of Eddy Street, San Francisco, California: who are",
-                "props": {
-                    "excerpt": "Read the recent reports submitted by our community members to get a better idea of living in the neighborhood.\n\n...\n\n## Recent 311 Reports\n\n...\n\nHot water lack of hot water. The agency responsible for solving this issue is DBI - Housing Inspection. Issue status: closed on May 12, 2025. With notice Accepted - To view the status, https://dbiweb02.sfgov.org/dbipts/default.aspx?page=AddressComplaint&ComplaintNo=202537539. It took 19 hours and 23 minutes to solve the problem. Address: 1367 Eddy St, S",
-                    "title": "Residents of Eddy Street, San Francisco, California: who are they and what are their concerns? \u2014 Neighbor.Report",
-                    "url": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street"
-                }
-            },
-            {
-                "id": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
-                "type": "WebPage",
-                "label": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
-                "props": {
-                    "excerpt": "# 640 Eddy St, #642, San Francisco, CA 94109 Property Records\n\n San Francisco City property record for 640 Eddy St, #642, San Francisco, CA 94109 \n\n## Property Summary\n\n| Property Type | Apartments (5+ Units) |\n| --- | --- |\n| Details | 24 ba \u00b7 23,019 sqft \u00b7 built 1907 |\n| Lot Size | 0.189 acres (8,250 sqft) |\n| Owner | Company Name on File |\n| Last Sale | $1,400,000 (Oct 1998) |\n| Tax Bill | $35,332 (2025) |\n| APN | 0740-010 |\n\n## Property Details\n\n...\n\n| Primary APN | 0740-010 |\n\n...\n\n### Inte",
-                    "title": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
-                    "url": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/"
-                }
-            },
-            {
-                "id": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
-                "type": "WebPage",
-                "label": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
-                "props": {
-                    "excerpt": "## General Information \n\nAddress\n\nPrimary address 640 Eddy St San Francisco, CA 94109\n\nAlternate address(es) 642 Eddy St\n\nZip code 94109\n\nNeighborhood Tenderloin\n\n...\n\nMunicipality City of San\n\n...\n\nBuilding\n\nProperty type Apartment\n\n...\n\nUnits 32",
-                    "title": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
-                    "url": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/"
-                }
-            },
-            {
-                "id": "https://augrented.com/sf/0740010-640-642-eddy-st",
-                "type": "WebPage",
-                "label": "640-642 Eddy St",
-                "props": {
-                    "excerpt": "# 640-642 Eddy St\n\nAugrented LLM Index \u00b7 Augrented Skill\n\nTenderloin, San Francisco, CA 94109 \u00b7 Blocklot `0740010` \u00b7 32 units \u00b7 3 floors \u00b7 Built 1907\n\n---\n\n## 12-Month Maintenance Forecast\n\n12-month risk: 82% (High failure risk)\nPredicted risk: High failure risk (82%)\nNeighborhood percentile: 66th of 172 buildings in Tenderloin; 115 have a higher predicted risk. Rated Lower risk \u2014 the band is relative to this neighborhood.\nRecord: 1 DBI violations on file over 7 years, against the Tenderloin ave",
-                    "title": "640-642 Eddy St",
-                    "url": "https://augrented.com/sf/0740010-640-642-eddy-st"
-                }
-            }
-        ],
-        "edges": [
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "PAID_FOR"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "PAID_FOR"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/property_record",
-                "type": "PAID_FOR"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "PAID_FOR"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "8037435",
-                "type": "NEAR",
-                "props": {
-                    "meters": 95,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "8037435",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "8050140",
-                "type": "NEAR",
-                "props": {
-                    "meters": 95,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "8050140",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "10896778",
-                "type": "NEAR",
-                "props": {
-                    "meters": 96,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "10896778",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "13108297",
-                "type": "NEAR",
-                "props": {
-                    "meters": 147,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "13108297",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "13258044",
-                "type": "NEAR",
-                "props": {
-                    "meters": 147,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "13258044",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "17429535",
-                "type": "NEAR",
-                "props": {
-                    "meters": 121,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "17429535",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "101000600815",
-                "type": "NEAR",
-                "props": {
-                    "meters": 141,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "101000600815",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "101001146121",
-                "type": "NEAR",
-                "props": {
-                    "meters": 50,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "101001146121",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "101002213954",
-                "type": "NEAR",
-                "props": {
-                    "meters": 107,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "101002213954",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "101004020377",
-                "type": "NEAR",
-                "props": {
-                    "meters": 107,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "101004020377",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "202000201108",
-                "type": "NEAR",
-                "props": {
-                    "meters": 141,
-                    "same_building": false
-                }
-            },
-            {
-                "from": "202000201108",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "12207917",
-                "type": "NEAR",
-                "props": {
-                    "meters": 13,
-                    "same_building": true
-                }
-            },
-            {
-                "from": "12207917",
-                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109",
-                "type": "HAS_ESTIMATE"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-                "type": "COMPARABLE_TO",
-                "props": {
-                    "miles": 0.11,
-                    "similarity": 0.989
-                }
-            },
-            {
-                "from": "333 Hyde St, Apt 2, San Francisco, CA 94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "366 Golden Gate Ave, San Francisco, CA 94102",
-                "type": "COMPARABLE_TO",
-                "props": {
-                    "miles": 0.14,
-                    "similarity": 0.99
-                }
-            },
-            {
-                "from": "366 Golden Gate Ave, San Francisco, CA 94102",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "888 Ofarrell St, San Francisco, CA 94109",
-                "type": "COMPARABLE_TO",
-                "props": {
-                    "miles": 0.13,
-                    "similarity": 0.99
-                }
-            },
-            {
-                "from": "888 Ofarrell St, San Francisco, CA 94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "315 Hyde St, San Francisco, CA 94109",
-                "type": "COMPARABLE_TO",
-                "props": {
-                    "miles": 0.12,
-                    "similarity": 0.991
-                }
-            },
-            {
-                "from": "315 Hyde St, San Francisco, CA 94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-                "type": "COMPARABLE_TO",
-                "props": {
-                    "miles": 0.08,
-                    "similarity": 0.993
-                }
-            },
-            {
-                "from": "669 Ellis St, Apt 7, San Francisco, CA 94109",
-                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
-                "type": "MENTIONED_IN"
-            },
-            {
-                "from": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
-                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
-                "type": "MENTIONED_IN"
-            },
-            {
-                "from": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
-                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
-                "type": "MENTIONED_IN"
-            },
-            {
-                "from": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
-                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "BOUGHT_IN"
-            },
-            {
-                "from": "640-eddy-st-san-francisco-ca-94109",
-                "to": "https://augrented.com/sf/0740010-640-642-eddy-st",
-                "type": "MENTIONED_IN"
-            },
-            {
-                "from": "https://augrented.com/sf/0740010-640-642-eddy-st",
-                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
-                "type": "BOUGHT_IN"
-            }
-        ]
+    {
+      "address": "1028 Market St, San Francisco, CA 94102",
+      "rent": 2933,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "sqft": 376,
+      "miles": 0.08,
+      "similarity": 0.995
     }
+  ],
+  "bed_bug_complaints": {
+    "same_building": 0,
+    "nearby_total": 22,
+    "within_metres": 150,
+    "most_recent": "2026-12-01",
+    "reports_shown": [
+      {
+        "id": "202000374629",
+        "date": "2026-12-01",
+        "status": "Closed",
+        "address": "Intersection Wagner Aly",
+        "meters_away": 149,
+        "same_building": false
+      },
+      {
+        "id": "202000333550",
+        "date": "2026-11-20",
+        "status": "Closed",
+        "address": "44 Mcallister St",
+        "meters_away": 127,
+        "same_building": false
+      },
+      {
+        "id": "202000304278",
+        "date": "2026-11-13",
+        "status": "Closed",
+        "address": "166 Turk St",
+        "meters_away": 122,
+        "same_building": false
+      },
+      {
+        "id": "101004479084",
+        "date": "2026-07-22",
+        "status": "Closed",
+        "address": "44 Mcallister St",
+        "meters_away": 127,
+        "same_building": false
+      },
+      {
+        "id": "101004364468",
+        "date": "2026-07-02",
+        "status": "Closed",
+        "address": "180 Turk St",
+        "meters_away": 103,
+        "same_building": false
+      },
+      {
+        "id": "101003140413",
+        "date": "2025-12-13",
+        "status": "Closed",
+        "address": "180 Turk St",
+        "meters_away": 103,
+        "same_building": false
+      },
+      {
+        "id": "101002929099",
+        "date": "2025-11-06",
+        "status": "Closed",
+        "address": "44 Mcallister St",
+        "meters_away": 127,
+        "same_building": false
+      },
+      {
+        "id": "101002922303",
+        "date": "2025-11-04",
+        "status": "Closed",
+        "address": "44 Mcallister St",
+        "meters_away": 127,
+        "same_building": false
+      }
+    ]
+  },
+  "web": [
+    {
+      "title": "111 Jones St, San Francisco Report | Augrented SF Apartment Ratings & Reviews",
+      "url": "https://augrented.com/sf/0344002-111-jones-st",
+      "published": null,
+      "excerpt": "# 111 Jones St, San Francisco, CA 94102 \n\n 5 Complaints\n\n 0 Fire Incidents\n\n 2011 311 Calls\n\n 2 Permits\n\n...\n\nAugrented Insights Report\n\n111 Jones Street is a 108-unit multi-family residential building constructed in 1993 in the Tenderloin neighborhood, currently owned by 111 Jones Associates. The building has experienced recurring maintenance issues in recent years, with particularly notable problems in 2022-2023. There were multiple violations related to sleep area requirements in late 2023, a"
+    },
+    {
+      "title": "111 Jones St",
+      "url": "https://augrented.com/sf/0344002-111-jones-st.md",
+      "published": null,
+      "excerpt": "# 111 Jones St\n\nAugrented LLM Index · Augrented Skill\n\nTenderloin, San Francisco, CA 94102 · Blocklot `0344002` · 108 units · floors · Built 1993\n\n---\n\n...\n\n## Ownership\n\n- Owner: 111 Jones Associates\n\n...\n\n### Violations & Complaints\n\n#### Building Violations (NOV)\n\nNotices of Violation issued by the SF Department of Building Inspection for code violations. Unresolved notices can escalate to legal action.\n\n| Date Filed | Complaint # | Description | Item | Category | Status |\n| --- | --- | --- |"
+    },
+    {
+      "title": "111 Jones Street Apartments - 7 Reviews - Apartments in San Francisco, CA - Birdeye",
+      "url": "https://reviews.birdeye.com/111-jones-street-apartments-156773224167071",
+      "published": null,
+      "excerpt": "This profile has not been claimed by the business owner or representative.\n\n# 111 Jones Street Apartments\n\n4.7\n\n7 reviews\n\n- Apartments\n- San Francisco, CA\n\n## About this business\n\nReal Estate Apartments\n\n## Location details\n\n111 Jones St, San Francisco, CA, 94102, United States\n\n...\n\n4.7 7 reviews\n\nSalvacion Patalinghug \n\n2 years ago\n\nI've been here for 13 years. I loved the place and the people working in this apartment. \n\nLulu Boyd \n\n5 years ago\n\nEFREN CABPOLANCO \n\n5 years ago\n\nماهس الغزالي A"
+    },
+    {
+      "title": "111 JONES ST · DBI Complaints, Violations & Permits",
+      "url": "https://housinggrade.com/address/111-jones-st",
+      "published": null,
+      "excerpt": "## 111 JONES ST\n\nTenderloin · San Francisco 94102\n\nLast updated Nov 17, 2026 from public records\n\n### 38/100 High concern\n\nF\n\nPublic records show 2 complaint files with active notices of violation, 2 active complaints, 2 fire inspection follow-ups, 14 complaint records, 2 permit events in the last 5 years, and repeat themes around plumbing / leaks and heat / boile\n\nWhat public records show\n\n 2 Active complaints 2 Active notice files 0 Active Fire violations 2 Recent permits \n\n Year built 1993 Un"
+    }
+  ],
+  "verdict": {
+    "comparable_median": 1995,
+    "asking_rent": 2600.0,
+    "estimate": 2170,
+    "percent_vs_estimate": 19.8,
+    "dollars_vs_estimate": 430,
+    "comparables_cheaper_than_asking": 3,
+    "comparables_total": 5,
+    "call": "RIP-OFF",
+    "why": "asking is 19.8% above the estimate; the estimate's range is $1,820-$2,520"
+  },
+  "receipt": {
+    "lookups": [
+      {
+        "source": "property_record",
+        "what": "RentCast property record",
+        "paid": 0.2,
+        "bought_by_process": "76be7254",
+        "bought_at": "2026-12-11T20:37:05Z",
+        "reused_after_restart": 1,
+        "simulated": false
+      },
+      {
+        "source": "rent_estimate",
+        "what": "RentCast rent estimate + comparables",
+        "paid": 0.2,
+        "bought_by_process": "76be7254",
+        "bought_at": "2026-12-11T20:37:08Z",
+        "reused_after_restart": 3,
+        "simulated": false
+      },
+      {
+        "source": "bedbug_reports",
+        "what": "SF 311 bed bug complaints",
+        "paid": 0,
+        "bought_by_process": "2bd2f1b2",
+        "bought_at": "2026-12-11T20:38:25Z",
+        "reused_after_restart": 1,
+        "simulated": false
+      },
+      {
+        "source": "web_search",
+        "what": "Exa web search",
+        "paid": 0.007,
+        "bought_by_process": "2bd2f1b2",
+        "bought_at": "2026-12-11T20:38:29Z",
+        "reused_after_restart": 1,
+        "simulated": false
+      }
+    ],
+    "total_paid": 0.407,
+    "times_a_restart_would_have_paid_again": 6,
+    "saved_by_not_paying_twice": 0.807,
+    "crashes_survived": [
+      {
+        "process_that_died": "3236558d",
+        "died_after_step": "rent_estimate",
+        "at": "2026-12-11T22:25:29Z",
+        "cause": "CRASH_DEMO: the agent killed its own process (os._exit) to simulate an out-of-memory kill"
+      }
+    ],
+    "this_process": "6c3f8a55",
+    "processes_involved": [
+      "29232428",
+      "2bd2f1b2",
+      "3236558d",
+      "76be7254"
+    ]
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "111-jones-st-san-francisco-ca-94102",
+        "type": "Listing",
+        "label": "111 Jones St, San Francisco, CA 94102"
+      },
+      {
+        "id": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "Purchase",
+        "label": "Exa web search",
+        "props": {
+          "bought_at": "2026-12-11T20:38:29Z",
+          "id": "111-jones-st-san-francisco-ca-94102/web_search",
+          "paid": 0.007,
+          "process": "2bd2f1b2",
+          "reused": 1,
+          "simulated": false,
+          "source": "web_search",
+          "what": "Exa web search"
+        }
+      },
+      {
+        "id": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "Purchase",
+        "label": "RentCast rent estimate + comparables",
+        "props": {
+          "bought_at": "2026-12-11T20:37:08Z",
+          "id": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+          "paid": 0.2,
+          "process": "76be7254",
+          "reused": 3,
+          "simulated": false,
+          "source": "rent_estimate",
+          "what": "RentCast rent estimate + comparables"
+        }
+      },
+      {
+        "id": "111-jones-st-san-francisco-ca-94102/property_record",
+        "type": "Purchase",
+        "label": "RentCast property record",
+        "props": {
+          "bought_at": "2026-12-11T20:37:05Z",
+          "id": "111-jones-st-san-francisco-ca-94102/property_record",
+          "paid": 0.2,
+          "process": "76be7254",
+          "reused": 1,
+          "simulated": false,
+          "source": "property_record",
+          "what": "RentCast property record"
+        }
+      },
+      {
+        "id": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "Purchase",
+        "label": "SF 311 bed bug complaints",
+        "props": {
+          "bought_at": "2026-12-11T20:38:25Z",
+          "id": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+          "paid": 0.0,
+          "process": "2bd2f1b2",
+          "reused": 1,
+          "simulated": false,
+          "source": "bedbug_reports",
+          "what": "SF 311 bed bug complaints"
+        }
+      },
+      {
+        "id": "101001195229",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2024-12-19",
+          "id": "101001195229",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101001469709",
+        "type": "Complaint",
+        "label": "242 Turk St",
+        "props": {
+          "address": "242 Turk St",
+          "date": "2025-02-14",
+          "id": "101001469709",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101002823511",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2025-10-20",
+          "id": "101002823511",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101002856475",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2025-10-24",
+          "id": "101002856475",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101002922303",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2025-11-04",
+          "id": "101002922303",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101002929099",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2025-11-06",
+          "id": "101002929099",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101003140413",
+        "type": "Complaint",
+        "label": "180 Turk St",
+        "props": {
+          "address": "180 Turk St",
+          "date": "2025-12-13",
+          "id": "101003140413",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101004364468",
+        "type": "Complaint",
+        "label": "180 Turk St",
+        "props": {
+          "address": "180 Turk St",
+          "date": "2026-07-02",
+          "id": "101004364468",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "101004479084",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2026-07-22",
+          "id": "101004479084",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "202000304278",
+        "type": "Complaint",
+        "label": "166 Turk St",
+        "props": {
+          "address": "166 Turk St",
+          "date": "2026-11-13",
+          "id": "202000304278",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "202000333550",
+        "type": "Complaint",
+        "label": "44 Mcallister St",
+        "props": {
+          "address": "44 Mcallister St",
+          "date": "2026-11-20",
+          "id": "202000333550",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "202000374629",
+        "type": "Complaint",
+        "label": "Intersection Wagner Aly",
+        "props": {
+          "address": "Intersection Wagner Aly",
+          "date": "2026-12-01",
+          "id": "202000374629",
+          "kind": "bed bugs",
+          "status": "Closed"
+        }
+      },
+      {
+        "id": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+        "type": "Comparable",
+        "label": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+        "props": {
+          "address": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+          "bathrooms": 1,
+          "bedrooms": 0,
+          "listed": "2026-12-10",
+          "rent": 1995,
+          "sqft": 224
+        }
+      },
+      {
+        "id": "1028 Market St, San Francisco, CA 94102",
+        "type": "Comparable",
+        "label": "1028 Market St, San Francisco, CA 94102",
+        "props": {
+          "address": "1028 Market St, San Francisco, CA 94102",
+          "bathrooms": 1,
+          "bedrooms": 0,
+          "listed": "2024-04-26",
+          "rent": 2933,
+          "sqft": 376
+        }
+      },
+      {
+        "id": "174 Turk St, San Francisco, CA 94102",
+        "type": "Comparable",
+        "label": "174 Turk St, San Francisco, CA 94102",
+        "props": {
+          "address": "174 Turk St, San Francisco, CA 94102",
+          "bathrooms": 1,
+          "bedrooms": 0,
+          "listed": "2026-05-09",
+          "rent": 1695
+        }
+      },
+      {
+        "id": "205 Jones St, San Francisco, CA 94102",
+        "type": "Comparable",
+        "label": "205 Jones St, San Francisco, CA 94102",
+        "props": {
+          "address": "205 Jones St, San Francisco, CA 94102",
+          "bathrooms": 1,
+          "bedrooms": 0,
+          "listed": "2026-09-30",
+          "rent": 1470
+        }
+      },
+      {
+        "id": "50 Jones St, San Francisco, CA 94102",
+        "type": "Comparable",
+        "label": "50 Jones St, San Francisco, CA 94102",
+        "props": {
+          "address": "50 Jones St, San Francisco, CA 94102",
+          "bathrooms": 1,
+          "bedrooms": 0,
+          "listed": "2025-02-27",
+          "rent": 2768,
+          "sqft": 420
+        }
+      },
+      {
+        "id": "https://augrented.com/sf/0344002-111-jones-st",
+        "type": "WebPage",
+        "label": "111 Jones St, San Francisco Report | Augrented SF Apartment ",
+        "props": {
+          "excerpt": "# 111 Jones St, San Francisco, CA 94102 \n\n 5 Complaints\n\n 0 Fire Incidents\n\n 2011 311 Calls\n\n 2 Permits\n\n...\n\nAugrented Insights Report\n\n111 Jones Street is a 108-unit multi-family residential building constructed in 1993 in the Tenderloin neighborhood, currently owned by 111 Jones Associates. The building has experienced recurring maintenance issues in recent years, with particularly notable problems in 2022-2023. There were multiple violations related to sleep area requirements in late 2023, a",
+          "title": "111 Jones St, San Francisco Report | Augrented SF Apartment Ratings & Reviews",
+          "url": "https://augrented.com/sf/0344002-111-jones-st"
+        }
+      },
+      {
+        "id": "https://augrented.com/sf/0344002-111-jones-st.md",
+        "type": "WebPage",
+        "label": "111 Jones St",
+        "props": {
+          "excerpt": "# 111 Jones St\n\nAugrented LLM Index · Augrented Skill\n\nTenderloin, San Francisco, CA 94102 · Blocklot `0344002` · 108 units · floors · Built 1993\n\n---\n\n...\n\n## Ownership\n\n- Owner: 111 Jones Associates\n\n...\n\n### Violations & Complaints\n\n#### Building Violations (NOV)\n\nNotices of Violation issued by the SF Department of Building Inspection for code violations. Unresolved notices can escalate to legal action.\n\n| Date Filed | Complaint # | Description | Item | Category | Status |\n| --- | --- | --- |",
+          "title": "111 Jones St",
+          "url": "https://augrented.com/sf/0344002-111-jones-st.md"
+        }
+      },
+      {
+        "id": "https://reviews.birdeye.com/111-jones-street-apartments-156773224167071",
+        "type": "WebPage",
+        "label": "111 Jones Street Apartments - 7 Reviews - Apartments in San ",
+        "props": {
+          "excerpt": "This profile has not been claimed by the business owner or representative.\n\n# 111 Jones Street Apartments\n\n4.7\n\n7 reviews\n\n- Apartments\n- San Francisco, CA\n\n## About this business\n\nReal Estate Apartments\n\n## Location details\n\n111 Jones St, San Francisco, CA, 94102, United States\n\n...\n\n4.7 7 reviews\n\nSalvacion Patalinghug \n\n2 years ago\n\nI've been here for 13 years. I loved the place and the people working in this apartment. \n\nLulu Boyd \n\n5 years ago\n\nEFREN CABPOLANCO \n\n5 years ago\n\nماهس الغزالي A",
+          "title": "111 Jones Street Apartments - 7 Reviews - Apartments in San Francisco, CA - Birdeye",
+          "url": "https://reviews.birdeye.com/111-jones-street-apartments-156773224167071"
+        }
+      },
+      {
+        "id": "https://housinggrade.com/address/111-jones-st",
+        "type": "WebPage",
+        "label": "111 JONES ST · DBI Complaints, Violations & Permits",
+        "props": {
+          "excerpt": "## 111 JONES ST\n\nTenderloin · San Francisco 94102\n\nLast updated Nov 17, 2026 from public records\n\n### 38/100 High concern\n\nF\n\nPublic records show 2 complaint files with active notices of violation, 2 active complaints, 2 fire inspection follow-ups, 14 complaint records, 2 permit events in the last 5 years, and repeat themes around plumbing / leaks and heat / boile\n\nWhat public records show\n\n 2 Active complaints 2 Active notice files 0 Active Fire violations 2 Recent permits \n\n Year built 1993 Un",
+          "title": "111 JONES ST · DBI Complaints, Violations & Permits",
+          "url": "https://housinggrade.com/address/111-jones-st"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "PAID_FOR"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "PAID_FOR"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102/property_record",
+        "type": "PAID_FOR"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "PAID_FOR"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101001195229",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101001195229",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101001469709",
+        "type": "NEAR",
+        "props": {
+          "meters": 90,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101001469709",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101002823511",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101002823511",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101002856475",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101002856475",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101002922303",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101002922303",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101002929099",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101002929099",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101003140413",
+        "type": "NEAR",
+        "props": {
+          "meters": 103,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101003140413",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101004364468",
+        "type": "NEAR",
+        "props": {
+          "meters": 103,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101004364468",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "101004479084",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "101004479084",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "202000304278",
+        "type": "NEAR",
+        "props": {
+          "meters": 122,
+          "same_building": false
+        }
+      },
+      {
+        "from": "202000304278",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "202000333550",
+        "type": "NEAR",
+        "props": {
+          "meters": 127,
+          "same_building": false
+        }
+      },
+      {
+        "from": "202000333550",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "202000374629",
+        "type": "NEAR",
+        "props": {
+          "meters": 149,
+          "same_building": false
+        }
+      },
+      {
+        "from": "202000374629",
+        "to": "111-jones-st-san-francisco-ca-94102/bedbug_reports",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102",
+        "type": "HAS_ESTIMATE"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+        "type": "COMPARABLE_TO",
+        "props": {
+          "miles": 0.08,
+          "similarity": 0.995
+        }
+      },
+      {
+        "from": "145 Leavenworth St, Unit A, San Francisco, CA 94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "1028 Market St, San Francisco, CA 94102",
+        "type": "COMPARABLE_TO",
+        "props": {
+          "miles": 0.08,
+          "similarity": 0.995
+        }
+      },
+      {
+        "from": "1028 Market St, San Francisco, CA 94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "174 Turk St, San Francisco, CA 94102",
+        "type": "COMPARABLE_TO",
+        "props": {
+          "miles": 0.07,
+          "similarity": 0.996
+        }
+      },
+      {
+        "from": "174 Turk St, San Francisco, CA 94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "205 Jones St, San Francisco, CA 94102",
+        "type": "COMPARABLE_TO",
+        "props": {
+          "miles": 0.06,
+          "similarity": 0.996
+        }
+      },
+      {
+        "from": "205 Jones St, San Francisco, CA 94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "50 Jones St, San Francisco, CA 94102",
+        "type": "COMPARABLE_TO",
+        "props": {
+          "miles": 0.05,
+          "similarity": 0.997
+        }
+      },
+      {
+        "from": "50 Jones St, San Francisco, CA 94102",
+        "to": "111-jones-st-san-francisco-ca-94102/rent_estimate",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "https://augrented.com/sf/0344002-111-jones-st",
+        "type": "MENTIONED_IN"
+      },
+      {
+        "from": "https://augrented.com/sf/0344002-111-jones-st",
+        "to": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "https://augrented.com/sf/0344002-111-jones-st.md",
+        "type": "MENTIONED_IN"
+      },
+      {
+        "from": "https://augrented.com/sf/0344002-111-jones-st.md",
+        "to": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "https://reviews.birdeye.com/111-jones-street-apartments-156773224167071",
+        "type": "MENTIONED_IN"
+      },
+      {
+        "from": "https://reviews.birdeye.com/111-jones-street-apartments-156773224167071",
+        "to": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "BOUGHT_IN"
+      },
+      {
+        "from": "111-jones-st-san-francisco-ca-94102",
+        "to": "https://housinggrade.com/address/111-jones-st",
+        "type": "MENTIONED_IN"
+      },
+      {
+        "from": "https://housinggrade.com/address/111-jones-st",
+        "to": "111-jones-st-san-francisco-ca-94102/web_search",
+        "type": "BOUGHT_IN"
+      }
+    ]
+  }
 }

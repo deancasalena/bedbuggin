@@ -1,9 +1,9 @@
 {
-    "session": "ses_4cf9f03204104e9fbe34582c7164c5da",
+    "session": "ses_1f9e7d9f3c03429ba70d16e3f733e80f",
     "traces": 2,
-    "tokens": 18203,
-    "prompt_tokens": 17722,
-    "completion_tokens": 481,
-    "model_cost_usd": 0.0201,
-    "view_url": "https://app.nasiko.com/sessions/ses_4cf9f03204104e9fbe34582c7164c5da"
+    "tokens": 13348,
+    "prompt_tokens": 12593,
+    "completion_tokens": 755,
+    "model_cost_usd": 0.0164,
+    "view_url": "https://app.nasiko.com/sessions/ses_1f9e7d9f3c03429ba70d16e3f733e80f"
 }

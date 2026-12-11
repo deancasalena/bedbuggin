@@ -266,8 +266,8 @@ anywhere else, use the real responses saved in `web/samples/`:
 | File | What it is |
 | --- | --- |
 | `web/samples/job-restarting.json` | `GET /api/job/{id}` mid-crash: the agent is down, step 4 still `running` |
-| `web/samples/job-done-recovered.json` | the same job finished after the restart (`recovered: true`, step 4 took 27 seconds) |
-| `web/samples/case.json` | `GET /api/case` for 640 Eddy St, with a crash on the receipt and the full graph |
+| `web/samples/job-done-recovered.json` | the same job finished after the restart (`recovered: true`; step 4, Records' `rent_estimate`, took 39 seconds) |
+| `web/samples/case.json` | `GET /api/case` for 111 Jones St, with a crash on the receipt and the full graph |
 | `web/samples/trace.json` | `GET /api/trace` for that job's session |
 
 Fetch them with relative URLs (`samples/case.json`) while developing, then switch to `/api/...`.
