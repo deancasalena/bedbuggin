@@ -7,6 +7,27 @@ import { PRESETS, dur, isDown, isOver, sleep, statusText } from "./util";
 
 const SAVED = "bb.job";
 
+// Where the run is: enter the listing, watch the team work (and, on a kill run, die and
+// resume), then read the verdict. Finished stages stay lit, so the path taken is visible.
+function Stepper({ job, show }) {
+  const kill = !!job?.crash, down = isDown(job), done = job?.status === "done", failed = job?.status === "failed";
+  const died = kill && (down || job?.recovered || job?.crashed_at);
+  const stages = [
+    { label: "Enter the listing", state: job ? "done" : "now" },
+    { label: "The team works", state: !job ? "todo" : died || done || failed ? "done" : "now" },
+    ...(kill ? [
+      { label: "Agent killed", state: !job ? "todo" : down ? "now bad" : died ? "done bad" : "todo" },
+      { label: "Same run resumes", state: !died || down ? "todo" : done || failed ? "done" : "now" },
+    ] : []),
+    { label: failed ? "Run failed" : "Verdict", state: done && show ? "now" : done || failed ? "now" : "todo" },
+  ];
+  return (
+    <ol className="stepper" aria-label="Progress">
+      {stages.map((st, i) => <li key={st.label} className={st.state}><i>{i + 1}</i><span>{st.label}</span></li>)}
+    </ol>
+  );
+}
+
 // The tool step that was open when the agent's process died.
 function findCrashStep(job, known) {
   if (known != null) return known;
@@ -116,9 +137,9 @@ export default function App() {
   }, [doneId, conn]);
 
   const show = job?.status === "done" && settled && data;
-  useEffect(() => { if (show) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [!!show]);
+  // The verdict appears below the run; the page stays on the process so it can still be read.
 
-  async function submit(ev) {
+  async function submit(ev, crash = false) {
     ev.preventDefault();
     if (!conn) return;
     if (busy) {  // a run is going: the only thing to do here is sign in again if the token expired
@@ -129,7 +150,7 @@ export default function App() {
     }
     // Bedrooms and bathrooms are optional: left blank, the agents work from the address alone.
     const num = v => (String(v).trim() === "" ? null : +v);
-    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: form.crash };
+    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: !!crash };
     if (!b.address) return setError("Enter the apartment's address.");
     if (!(b.asking_rent > 0)) return setError("Enter the asking rent in dollars a month.");
     if (b.bedrooms != null && !(b.bedrooms >= 0 && b.bedrooms <= 20)) return setError("Bedrooms should be a number from 0 (a studio) to 20.");
@@ -165,6 +186,8 @@ export default function App() {
           {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko${conn.loginRequired && !signedIn ? " · passphrase needed" : ""}` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
         </span>
       </header>
+
+      <Stepper job={job} show={!!show} />
 
       <main>
         <section className="hero" ref={heroRef}>
@@ -207,9 +230,16 @@ export default function App() {
                 </div>
               )}
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button className="go" type="submit" disabled={!conn || (busy && !(conn.loginRequired && !signedIn))}>
-                {busy ? (conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…") : "Check this apartment"}
-              </button>
+              <div className="actions">
+                <button className="go" type="submit" disabled={!conn || (busy && !(conn.loginRequired && !signedIn))}>
+                  {busy ? (conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…") : "Check this apartment"}
+                </button>
+                {!busy && (
+                  <button className="go kill" type="button" disabled={!conn} onClick={e => submit(e, true)}>
+                    Check and kill agent mid-run
+                  </button>
+                )}
+              </div>
             </form>
           </div>
 
@@ -227,7 +257,7 @@ export default function App() {
           </figure>
         </section>
 
-        <Hood job={job} crashN={crashN} data={data} crash={form.crash} setCrash={v => set({ crash: v })} busy={busy} />
+        <Hood job={job} crashN={crashN} data={data} />
 
         <div ref={resultsRef}>
           {show && <Results data={data} job={job} body={body} live={conn.live} />}

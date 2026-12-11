@@ -233,3 +233,15 @@ td:last-child, th:last-child { padding-right: 0; }
   .hood-tags, .hood-sub { display: none; } .hood-body { grid-template-columns: minmax(0, 1fr); } .h-team { grid-template-columns: minmax(0, 1fr); } .h-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* two ways to run a check, and where the run is */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.actions .go { margin-top: 0; flex: 1 1 220px; }
+.go.kill { background: var(--paper); color: var(--red); border-color: var(--red); }
+.go.kill:hover:not(:disabled) { background: var(--red); color: var(--paper); }
+.stepper { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; max-width: 1240px; margin: 0 auto; padding: 12px 28px; border-bottom: 1px solid var(--hair); font-size: 14px; }
+.stepper li { display: flex; align-items: center; gap: 8px; color: var(--soft); }
+.stepper li i { font-style: normal; font-weight: 650; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--hair); display: grid; place-items: center; font-size: 12px; }
+.stepper li.done { color: var(--ink); } .stepper li.done i { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.stepper li.now { color: var(--ink); font-weight: 650; } .stepper li.now i { border-color: var(--ink); border-width: 2px; }
+.stepper li.bad { color: var(--red); } .stepper li.bad i { border-color: var(--red); } .stepper li.done.bad i { background: var(--red); color: var(--paper); }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Graph from "./Graph";
 import { AGENTS, TOOLS, agentOf, cents, clock, isDown, safeUrl } from "./util";
 
@@ -146,8 +146,10 @@ function Trace({ t }) {
   );
 }
 
-export default function Hood({ job, crashN, data, crash, setCrash, busy }) {
+export default function Hood({ job, crashN, data }) {
   const [open, setOpen] = useState(() => localStorage.getItem("bb.hood") === "1");
+  // A run opens the panel: the process is the thing to watch.
+  useEffect(() => { if (job?.id) setOpen(true); }, [job?.id]);
   const c = data?.caseFile?.found ? data.caseFile : null;
   return (
     <details className="hood" open={open} onToggle={e => { setOpen(e.currentTarget.open); localStorage.setItem("bb.hood", e.currentTarget.open ? "1" : "0"); }}>
@@ -158,10 +160,7 @@ export default function Hood({ job, crashN, data, crash, setCrash, busy }) {
       </summary>
       <div className="hood-body">
         <Card title="Crash test" by="Nasiko restarts it · Diagrid resumes it" wide>
-          <label className="h-switch">
-            <input type="checkbox" checked={crash} disabled={busy} onChange={e => setCrash(e.target.checked)} />
-            <span><b>Kill the agent mid-run</b>The process exits right after it pays for the rent estimate and before Diagrid hears the step finished. Nasiko restarts the container, Diagrid hands the same workflow to the new process, and the re-run step finds its purchase in the ledger instead of paying again.</span>
-          </label>
+          <p className="h-note" style={{ marginBottom: 0 }}><b>“Check and kill agent mid-run”</b> runs the same check, and the agent’s process exits right after it pays for the rent estimate and before Diagrid hears the step finished. Nasiko restarts the container, Diagrid hands the same workflow to the new process, and the re-run step finds its purchase in the ledger instead of paying again. The kill is ours (the agent exits on purpose, like an out-of-memory kill); the restart and the recovery are real.</p>
         </Card>
         <Card title="The team" by="CrewAI agents · each a Diagrid child workflow" wide>
           <Team job={job} />
