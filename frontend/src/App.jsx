@@ -189,7 +189,7 @@ export default function App() {
           <span>San Francisco, Calif.</span>
           <span>Durable Agents Hack Day · December 11, 2026</span>
           <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
-            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko` : "Sample data · server not connected"}
+            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
           </span>
         </div>
         <div className="mast-title">bedbuggin</div>

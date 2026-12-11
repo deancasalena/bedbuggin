@@ -81,9 +81,11 @@ export const SAMPLE = { address: sampleCase.listing?.address, rent: sampleCase.l
 export async function connect() {
   const base = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(params.get("api") || "") ? params.get("api") : "";
   let health = null;
-  if (!params.has("mock")) {
-    try { health = await (await fetch(base + "/api/health", { cache: "no-store" })).json(); } catch { health = null; }
-  }
-  const live = !!(health && health.ok);
-  return { live, agent: live ? health.nasiko_agent : null, api: live ? liveApi(base) : sampleApi() };
+  try { health = await (await fetch(base + "/api/health", { cache: "no-store" })).json(); } catch { health = null; }
+  const up = !!(health && health.ok), live = up && !params.has("mock");
+  const api = live ? liveApi(base) : sampleApi();
+  // ?mock replays a recorded run, but reading a listing link is not part of a run and spends
+  // no lookups, so it still goes to the server whenever one is answering.
+  if (!live && up) api.listing = liveApi(base).listing;
+  return { live, up, agent: live ? health.nasiko_agent : null, api };
 }

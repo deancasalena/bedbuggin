@@ -145,7 +145,7 @@ export default function Results({ data, job, body, live }) {
   const web = c.web || [];
   return (
     <section className="results">
-      {!live && <p className="sample-note"><b>Sample replay.</b> The server is not connected, so everything below is the recorded run for {SAMPLE.address?.split(",")[0]} at {dollars(SAMPLE.rent)}, whatever was typed in the form.</p>}
+      {!live && <p className="sample-note"><b>Sample replay.</b> Everything below is the recorded run for {SAMPLE.address?.split(",")[0]} at {dollars(SAMPLE.rent)}, whatever was typed in the form.</p>}
       <Head>The verdict</Head>
       <Verdict c={c} job={job} body={body} />
 
