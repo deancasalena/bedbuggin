@@ -1,0 +1,861 @@
+{
+    "found": true,
+    "listing": {
+        "address": "640 Eddy St, San Francisco, CA 94109",
+        "asking_rent": 2300.0,
+        "bedrooms": null,
+        "bathrooms": null,
+        "sqft": null,
+        "year_built": null,
+        "property_type": null,
+        "units_in_building": null,
+        "last_sale_date": null,
+        "last_sale_price": null,
+        "owner_occupied": null,
+        "estimate": 1950,
+        "estimate_low": 1660,
+        "estimate_high": 2240
+    },
+    "owners": [],
+    "comparables": [
+        {
+            "address": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+            "rent": 1895,
+            "bedrooms": 0,
+            "bathrooms": 1,
+            "sqft": null,
+            "miles": 0.08,
+            "similarity": 0.993
+        },
+        {
+            "address": "315 Hyde St, San Francisco, CA 94109",
+            "rent": 2650,
+            "bedrooms": 0,
+            "bathrooms": 1,
+            "sqft": 942,
+            "miles": 0.12,
+            "similarity": 0.991
+        },
+        {
+            "address": "366 Golden Gate Ave, San Francisco, CA 94102",
+            "rent": 1200,
+            "bedrooms": 0,
+            "bathrooms": 1,
+            "sqft": null,
+            "miles": 0.14,
+            "similarity": 0.99
+        },
+        {
+            "address": "888 Ofarrell St, San Francisco, CA 94109",
+            "rent": 2405,
+            "bedrooms": 0,
+            "bathrooms": 1,
+            "sqft": 395,
+            "miles": 0.13,
+            "similarity": 0.99
+        },
+        {
+            "address": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+            "rent": 1595,
+            "bedrooms": 0,
+            "bathrooms": 1,
+            "sqft": 190,
+            "miles": 0.11,
+            "similarity": 0.989
+        }
+    ],
+    "bed_bug_complaints": {
+        "same_building": 1,
+        "nearby_total": 26,
+        "within_metres": 150,
+        "most_recent": "2026-10-19",
+        "reports_shown": [
+            {
+                "id": "202000201108",
+                "date": "2026-10-19",
+                "status": "Closed",
+                "address": "825 Polk St",
+                "meters_away": 141,
+                "same_building": false
+            },
+            {
+                "id": "101004020377",
+                "date": "2026-05-08",
+                "status": "Closed",
+                "address": "550 Larkin St",
+                "meters_away": 107,
+                "same_building": false
+            },
+            {
+                "id": "101002213954",
+                "date": "2025-07-07",
+                "status": "Closed",
+                "address": "743 Polk St",
+                "meters_away": 107,
+                "same_building": false
+            },
+            {
+                "id": "101001146121",
+                "date": "2024-12-10",
+                "status": "Closed",
+                "address": "670 Eddy St",
+                "meters_away": 50,
+                "same_building": false
+            },
+            {
+                "id": "101000600815",
+                "date": "2024-08-26",
+                "status": "Closed",
+                "address": "666 Ellis St",
+                "meters_away": 141,
+                "same_building": false
+            },
+            {
+                "id": "17429535",
+                "date": "2023-10-16",
+                "status": "Closed",
+                "address": "684 Ellis St",
+                "meters_away": 121,
+                "same_building": false
+            },
+            {
+                "id": "13258044",
+                "date": "2020-12-15",
+                "status": "Closed",
+                "address": "655 Ellis St",
+                "meters_away": 147,
+                "same_building": false
+            },
+            {
+                "id": "13108297",
+                "date": "2020-11-05",
+                "status": "Closed",
+                "address": "655 Ellis St",
+                "meters_away": 147,
+                "same_building": false
+            }
+        ]
+    },
+    "web": [
+        {
+            "title": "Residents of Eddy Street, San Francisco, California: who are they and what are their concerns? \u2014 Neighbor.Report",
+            "url": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
+            "published": null,
+            "excerpt": "Read the recent reports submitted by our community members to get a better idea of living in the neighborhood.\n\n...\n\n## Recent 311 Reports\n\n...\n\nHot water lack of hot water. The agency responsible for solving this issue is DBI - Housing Inspection. Issue status: closed on May 12, 2025. With notice Accepted - To view the status, https://dbiweb02.sfgov.org/dbipts/default.aspx?page=AddressComplaint&ComplaintNo=202537539. It took 19 hours and 23 minutes to solve the problem. Address: 1367 Eddy St, S"
+        },
+        {
+            "title": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
+            "url": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
+            "published": null,
+            "excerpt": "# 640 Eddy St, #642, San Francisco, CA 94109 Property Records\n\n San Francisco City property record for 640 Eddy St, #642, San Francisco, CA 94109 \n\n## Property Summary\n\n| Property Type | Apartments (5+ Units) |\n| --- | --- |\n| Details | 24 ba \u00b7 23,019 sqft \u00b7 built 1907 |\n| Lot Size | 0.189 acres (8,250 sqft) |\n| Owner | Company Name on File |\n| Last Sale | $1,400,000 (Oct 1998) |\n| Tax Bill | $35,332 (2025) |\n| APN | 0740-010 |\n\n## Property Details\n\n...\n\n| Primary APN | 0740-010 |\n\n...\n\n### Inte"
+        },
+        {
+            "title": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
+            "url": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
+            "published": null,
+            "excerpt": "## General Information \n\nAddress\n\nPrimary address 640 Eddy St San Francisco, CA 94109\n\nAlternate address(es) 642 Eddy St\n\nZip code 94109\n\nNeighborhood Tenderloin\n\n...\n\nMunicipality City of San\n\n...\n\nBuilding\n\nProperty type Apartment\n\n...\n\nUnits 32"
+        },
+        {
+            "title": "640-642 Eddy St",
+            "url": "https://augrented.com/sf/0740010-640-642-eddy-st",
+            "published": null,
+            "excerpt": "# 640-642 Eddy St\n\nAugrented LLM Index \u00b7 Augrented Skill\n\nTenderloin, San Francisco, CA 94109 \u00b7 Blocklot `0740010` \u00b7 32 units \u00b7 3 floors \u00b7 Built 1907\n\n---\n\n## 12-Month Maintenance Forecast\n\n12-month risk: 82% (High failure risk)\nPredicted risk: High failure risk (82%)\nNeighborhood percentile: 66th of 172 buildings in Tenderloin; 115 have a higher predicted risk. Rated Lower risk \u2014 the band is relative to this neighborhood.\nRecord: 1 DBI violations on file over 7 years, against the Tenderloin ave"
+        }
+    ],
+    "verdict": {
+        "comparable_median": 1895,
+        "asking_rent": 2300.0,
+        "estimate": 1950,
+        "percent_vs_estimate": 17.9,
+        "dollars_vs_estimate": 350,
+        "comparables_cheaper_than_asking": 3,
+        "comparables_total": 5,
+        "bed_bug_warning": "1 bed bug complaint(s) on record at this building",
+        "call": "RIP-OFF",
+        "why": "asking is 17.9% above the estimate; the estimate's range is $1,660-$2,240"
+    },
+    "receipt": {
+        "lookups": [
+            {
+                "source": "property_record",
+                "what": "RentCast property record",
+                "paid": 0,
+                "bought_by_process": "2bd2f1b2",
+                "bought_at": "2026-12-11T20:44:20Z",
+                "reused_after_restart": 3,
+                "simulated": false
+            },
+            {
+                "source": "rent_estimate",
+                "what": "RentCast rent estimate + comparables",
+                "paid": 0.2,
+                "bought_by_process": "2bd2f1b2",
+                "bought_at": "2026-12-11T20:44:23Z",
+                "reused_after_restart": 5,
+                "simulated": false
+            },
+            {
+                "source": "bedbug_reports",
+                "what": "SF 311 bed bug complaints",
+                "paid": 0,
+                "bought_by_process": "ca766d0c",
+                "bought_at": "2026-12-11T20:47:12Z",
+                "reused_after_restart": 3,
+                "simulated": false
+            },
+            {
+                "source": "web_search",
+                "what": "Exa web search",
+                "paid": 0.007,
+                "bought_by_process": "ca766d0c",
+                "bought_at": "2026-12-11T20:47:16Z",
+                "reused_after_restart": 3,
+                "simulated": false
+            }
+        ],
+        "total_paid": 0.207,
+        "times_a_restart_would_have_paid_again": 14,
+        "saved_by_not_paying_twice": 1.021,
+        "crashes_survived": [
+            {
+                "process_that_died": "17e56369",
+                "died_after_step": "rent_estimate",
+                "at": "2026-12-11T21:45:00Z",
+                "cause": "CRASH_DEMO: the agent killed its own process (os._exit) to simulate an out-of-memory kill"
+            }
+        ],
+        "this_process": "740e58ed",
+        "processes_involved": [
+            "17e56369",
+            "2bd2f1b2",
+            "3f500ac2",
+            "ca766d0c"
+        ]
+    },
+    "graph": {
+        "nodes": [
+            {
+                "id": "640-eddy-st-san-francisco-ca-94109",
+                "type": "Listing",
+                "label": "640 Eddy St, San Francisco, CA 94109"
+            },
+            {
+                "id": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "Purchase",
+                "label": "Exa web search",
+                "props": {
+                    "bought_at": "2026-12-11T20:47:16Z",
+                    "id": "640-eddy-st-san-francisco-ca-94109/web_search",
+                    "paid": 0.007,
+                    "process": "ca766d0c",
+                    "reused": 3,
+                    "simulated": false,
+                    "source": "web_search",
+                    "what": "Exa web search"
+                }
+            },
+            {
+                "id": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "Purchase",
+                "label": "RentCast rent estimate + comparables",
+                "props": {
+                    "bought_at": "2026-12-11T20:44:23Z",
+                    "id": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                    "paid": 0.2,
+                    "process": "2bd2f1b2",
+                    "reused": 5,
+                    "simulated": false,
+                    "source": "rent_estimate",
+                    "what": "RentCast rent estimate + comparables"
+                }
+            },
+            {
+                "id": "640-eddy-st-san-francisco-ca-94109/property_record",
+                "type": "Purchase",
+                "label": "RentCast property record",
+                "props": {
+                    "bought_at": "2026-12-11T20:44:20Z",
+                    "id": "640-eddy-st-san-francisco-ca-94109/property_record",
+                    "paid": 0.0,
+                    "process": "2bd2f1b2",
+                    "reused": 3,
+                    "simulated": false,
+                    "source": "property_record",
+                    "what": "RentCast property record"
+                }
+            },
+            {
+                "id": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "Purchase",
+                "label": "SF 311 bed bug complaints",
+                "props": {
+                    "bought_at": "2026-12-11T20:47:12Z",
+                    "id": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                    "paid": 0.0,
+                    "process": "ca766d0c",
+                    "reused": 3,
+                    "simulated": false,
+                    "source": "bedbug_reports",
+                    "what": "SF 311 bed bug complaints"
+                }
+            },
+            {
+                "id": "8037435",
+                "type": "Complaint",
+                "label": "664 Larkin St",
+                "props": {
+                    "address": "664 Larkin St",
+                    "date": "2017-09-19",
+                    "id": "8037435",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "8050140",
+                "type": "Complaint",
+                "label": "664 Larkin St",
+                "props": {
+                    "address": "664 Larkin St",
+                    "date": "2017-09-21",
+                    "id": "8050140",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "10896778",
+                "type": "Complaint",
+                "label": "710 Ellis St",
+                "props": {
+                    "address": "710 Ellis St",
+                    "date": "2019-05-22",
+                    "id": "10896778",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "13108297",
+                "type": "Complaint",
+                "label": "655 Ellis St",
+                "props": {
+                    "address": "655 Ellis St",
+                    "date": "2020-11-05",
+                    "id": "13108297",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "13258044",
+                "type": "Complaint",
+                "label": "655 Ellis St",
+                "props": {
+                    "address": "655 Ellis St",
+                    "date": "2020-12-15",
+                    "id": "13258044",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "17429535",
+                "type": "Complaint",
+                "label": "684 Ellis St",
+                "props": {
+                    "address": "684 Ellis St",
+                    "date": "2023-10-16",
+                    "id": "17429535",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "101000600815",
+                "type": "Complaint",
+                "label": "666 Ellis St",
+                "props": {
+                    "address": "666 Ellis St",
+                    "date": "2024-08-26",
+                    "id": "101000600815",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "101001146121",
+                "type": "Complaint",
+                "label": "670 Eddy St",
+                "props": {
+                    "address": "670 Eddy St",
+                    "date": "2024-12-10",
+                    "id": "101001146121",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "101002213954",
+                "type": "Complaint",
+                "label": "743 Polk St",
+                "props": {
+                    "address": "743 Polk St",
+                    "date": "2025-07-07",
+                    "id": "101002213954",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "101004020377",
+                "type": "Complaint",
+                "label": "550 Larkin St",
+                "props": {
+                    "address": "550 Larkin St",
+                    "date": "2026-05-08",
+                    "id": "101004020377",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "202000201108",
+                "type": "Complaint",
+                "label": "825 Polk St",
+                "props": {
+                    "address": "825 Polk St",
+                    "date": "2026-10-19",
+                    "id": "202000201108",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "12207917",
+                "type": "Complaint",
+                "label": "640 Eddy St",
+                "props": {
+                    "address": "640 Eddy St",
+                    "date": "2020-03-12",
+                    "id": "12207917",
+                    "kind": "bed bugs",
+                    "status": "Closed"
+                }
+            },
+            {
+                "id": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+                "type": "Comparable",
+                "label": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+                "props": {
+                    "address": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+                    "bathrooms": 1,
+                    "bedrooms": 0,
+                    "listed": "2026-12-07",
+                    "rent": 1595,
+                    "sqft": 190
+                }
+            },
+            {
+                "id": "366 Golden Gate Ave, San Francisco, CA 94102",
+                "type": "Comparable",
+                "label": "366 Golden Gate Ave, San Francisco, CA 94102",
+                "props": {
+                    "address": "366 Golden Gate Ave, San Francisco, CA 94102",
+                    "bathrooms": 1,
+                    "bedrooms": 0,
+                    "listed": "2026-09-30",
+                    "rent": 1200
+                }
+            },
+            {
+                "id": "888 Ofarrell St, San Francisco, CA 94109",
+                "type": "Comparable",
+                "label": "888 Ofarrell St, San Francisco, CA 94109",
+                "props": {
+                    "address": "888 Ofarrell St, San Francisco, CA 94109",
+                    "bathrooms": 1,
+                    "bedrooms": 0,
+                    "listed": "2024-04-12",
+                    "rent": 2405,
+                    "sqft": 395
+                }
+            },
+            {
+                "id": "315 Hyde St, San Francisco, CA 94109",
+                "type": "Comparable",
+                "label": "315 Hyde St, San Francisco, CA 94109",
+                "props": {
+                    "address": "315 Hyde St, San Francisco, CA 94109",
+                    "bathrooms": 1,
+                    "bedrooms": 0,
+                    "listed": "2026-10-16",
+                    "rent": 2650,
+                    "sqft": 942
+                }
+            },
+            {
+                "id": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+                "type": "Comparable",
+                "label": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+                "props": {
+                    "address": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+                    "bathrooms": 1,
+                    "bedrooms": 0,
+                    "listed": "2026-11-25",
+                    "rent": 1895
+                }
+            },
+            {
+                "id": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
+                "type": "WebPage",
+                "label": "Residents of Eddy Street, San Francisco, California: who are",
+                "props": {
+                    "excerpt": "Read the recent reports submitted by our community members to get a better idea of living in the neighborhood.\n\n...\n\n## Recent 311 Reports\n\n...\n\nHot water lack of hot water. The agency responsible for solving this issue is DBI - Housing Inspection. Issue status: closed on May 12, 2025. With notice Accepted - To view the status, https://dbiweb02.sfgov.org/dbipts/default.aspx?page=AddressComplaint&ComplaintNo=202537539. It took 19 hours and 23 minutes to solve the problem. Address: 1367 Eddy St, S",
+                    "title": "Residents of Eddy Street, San Francisco, California: who are they and what are their concerns? \u2014 Neighbor.Report",
+                    "url": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street"
+                }
+            },
+            {
+                "id": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
+                "type": "WebPage",
+                "label": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
+                "props": {
+                    "excerpt": "# 640 Eddy St, #642, San Francisco, CA 94109 Property Records\n\n San Francisco City property record for 640 Eddy St, #642, San Francisco, CA 94109 \n\n## Property Summary\n\n| Property Type | Apartments (5+ Units) |\n| --- | --- |\n| Details | 24 ba \u00b7 23,019 sqft \u00b7 built 1907 |\n| Lot Size | 0.189 acres (8,250 sqft) |\n| Owner | Company Name on File |\n| Last Sale | $1,400,000 (Oct 1998) |\n| Tax Bill | $35,332 (2025) |\n| APN | 0740-010 |\n\n## Property Details\n\n...\n\n| Primary APN | 0740-010 |\n\n...\n\n### Inte",
+                    "title": "640 Eddy St, #642, San Francisco, CA 94109 Property Records",
+                    "url": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/"
+                }
+            },
+            {
+                "id": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
+                "type": "WebPage",
+                "label": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
+                "props": {
+                    "excerpt": "## General Information \n\nAddress\n\nPrimary address 640 Eddy St San Francisco, CA 94109\n\nAlternate address(es) 642 Eddy St\n\nZip code 94109\n\nNeighborhood Tenderloin\n\n...\n\nMunicipality City of San\n\n...\n\nBuilding\n\nProperty type Apartment\n\n...\n\nUnits 32",
+                    "title": "640 Eddy St, San Francisco, CA 94109 - Owner, Sales, Taxes",
+                    "url": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/"
+                }
+            },
+            {
+                "id": "https://augrented.com/sf/0740010-640-642-eddy-st",
+                "type": "WebPage",
+                "label": "640-642 Eddy St",
+                "props": {
+                    "excerpt": "# 640-642 Eddy St\n\nAugrented LLM Index \u00b7 Augrented Skill\n\nTenderloin, San Francisco, CA 94109 \u00b7 Blocklot `0740010` \u00b7 32 units \u00b7 3 floors \u00b7 Built 1907\n\n---\n\n## 12-Month Maintenance Forecast\n\n12-month risk: 82% (High failure risk)\nPredicted risk: High failure risk (82%)\nNeighborhood percentile: 66th of 172 buildings in Tenderloin; 115 have a higher predicted risk. Rated Lower risk \u2014 the band is relative to this neighborhood.\nRecord: 1 DBI violations on file over 7 years, against the Tenderloin ave",
+                    "title": "640-642 Eddy St",
+                    "url": "https://augrented.com/sf/0740010-640-642-eddy-st"
+                }
+            }
+        ],
+        "edges": [
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "PAID_FOR"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "PAID_FOR"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/property_record",
+                "type": "PAID_FOR"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "PAID_FOR"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "8037435",
+                "type": "NEAR",
+                "props": {
+                    "meters": 95,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "8037435",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "8050140",
+                "type": "NEAR",
+                "props": {
+                    "meters": 95,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "8050140",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "10896778",
+                "type": "NEAR",
+                "props": {
+                    "meters": 96,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "10896778",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "13108297",
+                "type": "NEAR",
+                "props": {
+                    "meters": 147,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "13108297",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "13258044",
+                "type": "NEAR",
+                "props": {
+                    "meters": 147,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "13258044",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "17429535",
+                "type": "NEAR",
+                "props": {
+                    "meters": 121,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "17429535",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "101000600815",
+                "type": "NEAR",
+                "props": {
+                    "meters": 141,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "101000600815",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "101001146121",
+                "type": "NEAR",
+                "props": {
+                    "meters": 50,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "101001146121",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "101002213954",
+                "type": "NEAR",
+                "props": {
+                    "meters": 107,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "101002213954",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "101004020377",
+                "type": "NEAR",
+                "props": {
+                    "meters": 107,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "101004020377",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "202000201108",
+                "type": "NEAR",
+                "props": {
+                    "meters": 141,
+                    "same_building": false
+                }
+            },
+            {
+                "from": "202000201108",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "12207917",
+                "type": "NEAR",
+                "props": {
+                    "meters": 13,
+                    "same_building": true
+                }
+            },
+            {
+                "from": "12207917",
+                "to": "640-eddy-st-san-francisco-ca-94109/bedbug_reports",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109",
+                "type": "HAS_ESTIMATE"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+                "type": "COMPARABLE_TO",
+                "props": {
+                    "miles": 0.11,
+                    "similarity": 0.989
+                }
+            },
+            {
+                "from": "333 Hyde St, Apt 2, San Francisco, CA 94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "366 Golden Gate Ave, San Francisco, CA 94102",
+                "type": "COMPARABLE_TO",
+                "props": {
+                    "miles": 0.14,
+                    "similarity": 0.99
+                }
+            },
+            {
+                "from": "366 Golden Gate Ave, San Francisco, CA 94102",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "888 Ofarrell St, San Francisco, CA 94109",
+                "type": "COMPARABLE_TO",
+                "props": {
+                    "miles": 0.13,
+                    "similarity": 0.99
+                }
+            },
+            {
+                "from": "888 Ofarrell St, San Francisco, CA 94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "315 Hyde St, San Francisco, CA 94109",
+                "type": "COMPARABLE_TO",
+                "props": {
+                    "miles": 0.12,
+                    "similarity": 0.991
+                }
+            },
+            {
+                "from": "315 Hyde St, San Francisco, CA 94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+                "type": "COMPARABLE_TO",
+                "props": {
+                    "miles": 0.08,
+                    "similarity": 0.993
+                }
+            },
+            {
+                "from": "669 Ellis St, Apt 7, San Francisco, CA 94109",
+                "to": "640-eddy-st-san-francisco-ca-94109/rent_estimate",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
+                "type": "MENTIONED_IN"
+            },
+            {
+                "from": "https://neighbor.report/d/CA/San-Francisco/Eddy-Street",
+                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
+                "type": "MENTIONED_IN"
+            },
+            {
+                "from": "https://www.countyoffice.org/property-record-640-eddy-st-642-san-francisco-ca-94109-41f/",
+                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
+                "type": "MENTIONED_IN"
+            },
+            {
+                "from": "https://www.propertyshark.com/mason/Property/30439604/640-642-Eddy-St-San-Francisco-CA-94109/",
+                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "BOUGHT_IN"
+            },
+            {
+                "from": "640-eddy-st-san-francisco-ca-94109",
+                "to": "https://augrented.com/sf/0740010-640-642-eddy-st",
+                "type": "MENTIONED_IN"
+            },
+            {
+                "from": "https://augrented.com/sf/0740010-640-642-eddy-st",
+                "to": "640-eddy-st-san-francisco-ca-94109/web_search",
+                "type": "BOUGHT_IN"
+            }
+        ]
+    }
+}

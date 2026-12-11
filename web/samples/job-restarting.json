@@ -1,0 +1,57 @@
+{
+  "id": "d83c0d2290",
+  "address": "640 Eddy St, San Francisco, CA 94109",
+  "asking_rent": 2300.0,
+  "crash": true,
+  "question": "#crash Is 640 Eddy St, San Francisco, CA 94109 a rip-off at $2,300 a month? It is a studio with 1 bath.",
+  "started": "2026-12-11T21:44:55Z",
+  "workflow_id": "bb-ses_4cf9f03204104e9fbe34582c7164c5da-t30c99b7f737a4631b970de808e08143bs0033e48bc43845b0f01-757803a2",
+  "session": "ses_4cf9f03204104e9fbe34582c7164c5da",
+  "status": "restarting",
+  "answer": null,
+  "crashed_at": "2026-12-11T21:45:01Z",
+  "run": {
+    "workflow_id": "bb-ses_4cf9f03204104e9fbe34582c7164c5da-t30c99b7f737a4631b970de808e08143bs0033e48bc43845b0f01-757803a2",
+    "status": "running",
+    "started": "2026-12-11T21:44:56.072187763Z",
+    "finished": null,
+    "steps": [
+      {
+        "n": 1,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:44:56Z",
+        "finished": "2026-12-11T21:44:57Z",
+        "seconds": 1.7,
+        "state": "done"
+      },
+      {
+        "n": 2,
+        "kind": "tool",
+        "tool": "property_record",
+        "started": "2026-12-11T21:44:57Z",
+        "finished": "2026-12-11T21:44:58Z",
+        "seconds": 1.5,
+        "state": "done"
+      },
+      {
+        "n": 3,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:44:58Z",
+        "finished": "2026-12-11T21:45:00Z",
+        "seconds": 2.3,
+        "state": "done"
+      },
+      {
+        "n": 4,
+        "kind": "tool",
+        "tool": "rent_estimate",
+        "started": "2026-12-11T21:45:00Z",
+        "finished": null,
+        "seconds": null,
+        "state": "running"
+      }
+    ]
+  }
+}

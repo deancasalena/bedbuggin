@@ -1,0 +1,122 @@
+{
+  "id": "d83c0d2290",
+  "address": "640 Eddy St, San Francisco, CA 94109",
+  "asking_rent": 2300.0,
+  "crash": true,
+  "question": "#crash Is 640 Eddy St, San Francisco, CA 94109 a rip-off at $2,300 a month? It is a studio with 1 bath.",
+  "started": "2026-12-11T21:44:55Z",
+  "workflow_id": "bb-ses_4cf9f03204104e9fbe34582c7164c5da-t30c99b7f737a4631b970de808e08143bs0033e48bc43845b0f01-757803a2",
+  "session": "ses_4cf9f03204104e9fbe34582c7164c5da",
+  "status": "done",
+  "recovered": true,
+  "crashed_at": "2026-12-11T21:45:01Z",
+  "finished": "2026-12-11T21:45:47Z",
+  "answer": "↻ Recovered after a restart. Your earlier question was finished from its last checkpoint:\n\n**RIP-OFF** — The $2,300 asking rent is **$350 (17.9%) above** the $1,950 monthly estimate. The estimated range is $1,660–$2,240.\n\n- **Comparables:** 3 of 5 cost less: 669 Ellis St, Apt 7 at $1,895; 333 Hyde St, Apt 2 at $1,595; and 366 Golden Gate Ave at $1,200.\n- **Bed bugs:** One complaint is on record at this building, dated March 12, 2020. There are 26 within about 150 metres; the most recent was October 19, 2026.\n- **Receipt:** Rent estimate $0.20; web search $0.007. Total: $0.207. The rent estimate was reused after a restart; nothing was paid twice.",
+  "run": {
+    "workflow_id": "bb-ses_4cf9f03204104e9fbe34582c7164c5da-t30c99b7f737a4631b970de808e08143bs0033e48bc43845b0f01-757803a2",
+    "status": "completed",
+    "started": "2026-12-11T21:44:56.072187763Z",
+    "finished": "2026-12-11T21:45:41.166880636Z",
+    "steps": [
+      {
+        "n": 1,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:44:56Z",
+        "finished": "2026-12-11T21:44:57Z",
+        "seconds": 1.7,
+        "state": "done"
+      },
+      {
+        "n": 2,
+        "kind": "tool",
+        "tool": "property_record",
+        "started": "2026-12-11T21:44:57Z",
+        "finished": "2026-12-11T21:44:58Z",
+        "seconds": 1.5,
+        "state": "done"
+      },
+      {
+        "n": 3,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:44:58Z",
+        "finished": "2026-12-11T21:45:00Z",
+        "seconds": 2.3,
+        "state": "done"
+      },
+      {
+        "n": 4,
+        "kind": "tool",
+        "tool": "rent_estimate",
+        "started": "2026-12-11T21:45:00Z",
+        "finished": "2026-12-11T21:45:27Z",
+        "seconds": 27.3,
+        "state": "done"
+      },
+      {
+        "n": 5,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:45:27Z",
+        "finished": "2026-12-11T21:45:29Z",
+        "seconds": 3.0,
+        "state": "done"
+      },
+      {
+        "n": 6,
+        "kind": "tool",
+        "tool": "bedbug_reports",
+        "started": "2026-12-11T21:45:30Z",
+        "finished": "2026-12-11T21:45:30Z",
+        "seconds": 0.7,
+        "state": "done"
+      },
+      {
+        "n": 7,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:45:30Z",
+        "finished": "2026-12-11T21:45:32Z",
+        "seconds": 2.4,
+        "state": "done"
+      },
+      {
+        "n": 8,
+        "kind": "tool",
+        "tool": "web_search",
+        "started": "2026-12-11T21:45:32Z",
+        "finished": "2026-12-11T21:45:32Z",
+        "seconds": 1.0,
+        "state": "done"
+      },
+      {
+        "n": 9,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:45:33Z",
+        "finished": "2026-12-11T21:45:35Z",
+        "seconds": 2.2,
+        "state": "done"
+      },
+      {
+        "n": 10,
+        "kind": "tool",
+        "tool": "case_file",
+        "started": "2026-12-11T21:45:35Z",
+        "finished": "2026-12-11T21:45:36Z",
+        "seconds": 1.1,
+        "state": "done"
+      },
+      {
+        "n": 11,
+        "kind": "model",
+        "tool": null,
+        "started": "2026-12-11T21:45:36Z",
+        "finished": "2026-12-11T21:45:40Z",
+        "seconds": 4.8,
+        "state": "done"
+      }
+    ]
+  }
+}
