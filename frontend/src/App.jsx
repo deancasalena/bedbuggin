@@ -150,7 +150,7 @@ export default function App() {
     }
     // Bedrooms and bathrooms are optional: left blank, the agents work from the address alone.
     const num = v => (String(v).trim() === "" ? null : +v);
-    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: !!crash };
+    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: !!crash, fresh: form.fresh !== false };
     if (!b.address) return setError("Enter the apartment's address.");
     if (!(b.asking_rent > 0)) return setError("Enter the asking rent in dollars a month.");
     if (b.bedrooms != null && !(b.bedrooms >= 0 && b.bedrooms <= 20)) return setError("Bedrooms should be a number from 0 (a studio) to 20.");
@@ -230,6 +230,10 @@ export default function App() {
                 </div>
               )}
               {error && <p className="form-error" role="alert">{error}</p>}
+              <label className="fresh">
+                <input type="checkbox" checked={form.fresh !== false} disabled={busy} onChange={e => set({ fresh: e.target.checked })} />
+                <span><b>Start fresh.</b> Forget anything already on file for this address, so this run buys every lookup itself.</span>
+              </label>
               <div className="actions">
                 <button className="go" type="submit" disabled={!conn || (busy && !(conn.loginRequired && !signedIn))}>
                   {busy ? (conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…") : "Check this apartment"}

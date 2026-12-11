@@ -245,3 +245,5 @@ td:last-child, th:last-child { padding-right: 0; }
 .stepper li.done { color: var(--ink); } .stepper li.done i { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .stepper li.now { color: var(--ink); font-weight: 650; } .stepper li.now i { border-color: var(--ink); border-width: 2px; }
 .stepper li.bad { color: var(--red); } .stepper li.bad i { border-color: var(--red); } .stepper li.done.bad i { background: var(--red); color: var(--paper); }
+.fresh { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); cursor: pointer; }
+.fresh input { margin-top: 3px; accent-color: var(--ink); } .fresh b { color: var(--ink); }

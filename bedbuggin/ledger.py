@@ -94,6 +94,11 @@ class FileStore:
         tmp.write_text(json.dumps(everything, indent=1))
         tmp.replace(self.path)
 
+    def delete(self, key: str) -> None:
+        everything = self._all()
+        if everything.pop(key, None) is not None:
+            self.path.write_text(json.dumps(everything, indent=1))
+
     def describe(self) -> str:
         return f"local file {self.path}"
 
@@ -132,6 +137,11 @@ class DaprStore:
             raise Conflict(key)
         r.raise_for_status()
 
+    def delete(self, key: str) -> None:
+        r = self.http.delete(f"{self.base}/v1.0/state/{self.store}/{key}")
+        if r.status_code >= 400 and r.status_code != 404:
+            r.raise_for_status()
+
     def describe(self) -> str:
         return f"Diagrid state store '{self.store}'"
 
@@ -169,6 +179,15 @@ def _key(address: str) -> str:
 def load(address: str) -> dict[str, Any]:
     doc, _ = store().get(_key(address))
     return doc or {"address": address, "entries": {}}
+
+
+def forget(address: str) -> bool:
+    """Delete everything on file for an address, so the next check buys it all
+    again. For demos: the same address can be checked from a clean slate."""
+    had = bool(load(address)["entries"])
+    store().delete(_key(address))
+    log.warning("LEDGER: forgot everything on file for %r", address)
+    return had
 
 
 def _update(address: str, change: Callable[[dict[str, Any]], Any]) -> Any:

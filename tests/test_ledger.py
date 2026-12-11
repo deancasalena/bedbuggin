@@ -110,3 +110,14 @@ def test_receipt_for_one_run_only(tmp_path, monkeypatch):
     assert by["rent_estimate"]["this_run"] == "bought" and by["rent_estimate"]["rerun_reuses"] == 1
     assert r["total_paid"] == 0.20 and r["saved_on_rerun"] == 0.20 and len(r["crashes_survived"]) == 1
     assert ledger.receipt(a, run="bb-s-aaaaaa00")["crashes_survived"] == []  # the earlier run had no crash
+
+
+def test_forget_makes_the_next_check_buy_again(tmp_path):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    calls = []
+    fetch = lambda: calls.append(1) or {"rent": 1}
+    ledger.buy("8 Main St, SF", "rent_estimate", fetch, list_price=0.20)
+    assert ledger.forget("8 Main St, SF") is True
+    assert ledger.load("8 Main St, SF")["entries"] == {}
+    _, p = ledger.buy("8 Main St, SF", "rent_estimate", fetch, list_price=0.20)
+    assert len(calls) == 2 and p["reused"] == 0

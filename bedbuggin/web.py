@@ -50,9 +50,10 @@ TOKEN_HOURS = float(os.environ.get("WEB_TOKEN_HOURS", "12"))
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get(
     "WEB_ALLOWED_ORIGINS", "https://bedbuggin.com,http://bedbuggin.com,https://www.bedbuggin.com,http://www.bedbuggin.com"
 ).split(",") if o.strip()]
-# Each NEW address buys two RentCast lookups; cap how many this server will start.
-MAX_NEW_ADDRESSES = int(os.environ.get("WEB_MAX_NEW_ADDRESSES", "8"))
-_new_addresses: set[str] = set()
+# A check that has to BUY its lookups (a new address, or one started fresh) costs
+# two RentCast requests; cap how many of those this server will start.
+MAX_PAID_RUNS = int(os.environ.get("WEB_MAX_PAID_RUNS", "15"))
+_paid_runs = 0
 _failed_logins: list[float] = []
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -433,21 +434,29 @@ def build_app() -> Any:
             return JSONResponse({"error": "asking_rent, bedrooms and bathrooms must be numbers"}, 400)
         if not address or rent <= 0 or len(address) > 200:
             return JSONResponse({"error": "address and asking_rent are required"}, 400)
-        if PASSPHRASE:  # public server: a new address costs real money, so ration them
-            from . import ledger
+        from . import graph, ledger
 
-            known = await anyio.to_thread.run_sync(lambda: bool(ledger.load(address)["entries"]))
-            if not known and ledger.address_key(address) not in _new_addresses:
-                if len(_new_addresses) >= MAX_NEW_ADDRESSES:
-                    return JSONResponse({"error": f"this demo server has used its {MAX_NEW_ADDRESSES} new-address checks; "
-                                                  "try an address that was already checked"}, 429)
-                _new_addresses.add(ledger.address_key(address))
+        fresh = bool(b.get("fresh"))
+        known = await anyio.to_thread.run_sync(lambda: bool(ledger.load(address)["entries"]))
+        global _paid_runs
+        if PASSPHRASE and (fresh or not known):  # public server: this run spends real lookups, so ration them
+            if _paid_runs >= MAX_PAID_RUNS:
+                return JSONResponse({"error": f"this demo server has used its {MAX_PAID_RUNS} paid checks; "
+                                              "untick “start fresh” and check an address that is already on file"}, 429)
+            _paid_runs += 1
+        if fresh and known:
+            # Forget the address first, so this run starts from nothing and buys every lookup itself.
+            def wipe() -> None:
+                ledger.forget(address)
+                graph.forget(address)
+
+            await anyio.to_thread.run_sync(wipe)
         with _jobs_lock:
             if any(j["status"] in ("running", "crashed", "restarting") for j in jobs.values()):
                 return JSONResponse({"error": "a check is already running; wait for it to finish"}, 409)
             job = {
                 "id": uuid.uuid4().hex[:10], "status": "running", "address": address, "asking_rent": rent,
-                "crash": bool(b.get("crash")), "question": question(address, rent, beds, baths, bool(b.get("crash"))),
+                "crash": bool(b.get("crash")), "fresh": fresh, "question": question(address, rent, beds, baths, bool(b.get("crash"))),
                 "started": _iso(time.time()), "_t0": time.time(), "answer": None, "workflow_id": None, "session": None,
             }
             jobs[job["id"]] = job

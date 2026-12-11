@@ -125,6 +125,14 @@ def sync(address: str) -> int:
     return len(entries)
 
 
+def forget(address: str) -> None:
+    """Drop a listing and its purchases from this process's graph (shared facts such
+    as comparables and complaints stay; the next check links to them again)."""
+    lid = ledger.address_key(address)
+    db.write("MATCH (l:Listing {id: $lid}) OPTIONAL MATCH (l)-[:PAID_FOR]->(p:Purchase) "
+             "OPTIONAL MATCH (l)-[:HAS_ESTIMATE]->(e:RentEstimate) DETACH DELETE p, e, l", {"lid": lid})
+
+
 def set_asking_rent(address: str, asking_rent: float) -> None:
     db.write("MERGE (l:Listing {id: $lid}) ON CREATE SET l.address = $a SET l.asking_rent = $rent",
              {"lid": ledger.address_key(address), "a": address, "rent": float(asking_rent)})
