@@ -23,8 +23,23 @@
 <h3>Trace (Nasiko)</h3><pre id="trace"></pre>
 <script>
 const $ = id => document.getElementById(id);
+// SAMPLE MODE: the public site (bedbuggin.com) is static, with no server behind it.
+// If /api/health doesn't answer, replay the real responses saved in samples/.
+let live = false;
+fetch("/api/health").then(r => { live = r.ok && (r.headers.get("content-type") || "").includes("json"); }).catch(() => {})
+  .finally(() => { if (!live) $("status").textContent = "sample mode: replaying a real recorded run (the live demo runs locally)"; });
+const sample = async name => (await fetch("samples/" + name)).json();
 const show = (id, v) => $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2);
 $("go").onclick = async () => {
+  if (!live) {  // replay: mid-crash, then recovered
+    const mid = await sample("job-restarting.json"), done = await sample("job-done-recovered.json");
+    const steps = j => j.run.steps.map(s => `#${s.n} ${s.agent} ${s.kind} ${s.tool || ""} ${s.seconds ?? "…"}s ${s.state}`).join("\n");
+    show("status", mid.status + " (sample)"); show("run", steps(mid));
+    await new Promise(ok => setTimeout(ok, 2500));
+    show("status", "done (recovered after a restart, sample)"); show("run", steps(done)); show("answer", done.answer);
+    show("case", await sample("case.json")); show("trace", await sample("trace.json"));
+    return;
+  }
   const body = { address: $("address").value, asking_rent: +$("rent").value, bedrooms: $("beds").value,
                  bathrooms: $("baths").value, crash: $("crash").checked };
   const r = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
