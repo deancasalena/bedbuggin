@@ -4,7 +4,8 @@
 the case: **Records** buys the property record and a rent estimate, **Street** checks San Francisco
 bed bug complaints and the web, and **Judge** answers with a verdict and a receipt.
 
-Kill it halfway through and it finishes the same run, **without paying for any lookup twice**.
+Kill it halfway through, after it has paid for its lookups, and the same run finishes **without buying
+anything twice**. That is Diagrid's durable execution alone: the app does no deduplication of its own.
 
 Built at Durable Agents Hack Day (2026-12-11) with CrewAI, Diagrid Catalyst, Relate by Neo4j and Nasiko.
 
@@ -52,42 +53,40 @@ inside the agent that was working; agents that already finished are replayed fro
   the team is three durable agent workflows chained by a parent workflow (`case_workflow` in
   `bedbuggin/durable.py`), not a CrewAI `Crew` object.
 
-### Why there is a ledger as well as Diagrid
+### What the ledger is, and is not
 
-Diagrid guarantees a step runs *at least once*. The step that was running when the process died runs
-again. For a paid lookup that would mean paying twice. So every lookup goes through `ledger.buy()`
-(`bedbuggin/ledger.py`), which checks the ledger first and reuses what was already bought.
+Every lookup is written to a ledger in Diagrid's state store (`bedbuggin/ledger.py`): what was bought,
+by which process, in which run, and what it cost. It is a **record**. The app does not check it before
+buying, so it is not what stops a second payment. Diagrid is: a step that finished is in the workflow
+history and is replayed after a crash, never run again.
 
-The receipt in every answer shows which process bought each lookup and how many times a restart
-reused one instead of buying it again. A crash in the instant between the provider answering and the
-ledger write can't be detected; the ledger marks a lookup "in flight" first, so that case shows up on
-the receipt as a *possible double charge* instead of being hidden.
+The ledger does three jobs: the receipt in every answer, the crash record (the dying process writes
+"I died here" before it exits), and rebuilding the graph, because a Nasiko container on the free plan
+has no disk that survives a restart (`graph.sync()`).
 
-The graph is rebuilt from the ledger whenever it is missing (`graph.sync()`), because a Nasiko
-container on the free plan has no disk that survives a restart.
+What durable execution cannot cover: a kill *inside* a paying step, after the payment and before the
+step reports back. Diagrid runs steps at least once, so that step is re-run and pays again. The run's
+receipt would show the lookup bought twice. `LEDGER_DEDUP=1` turns the ledger into an idempotency check
+for that case; it is off, and the demo does not need it.
 
 ## The recovery demo
 
 1. Set `CRASH_DEMO=1` on the agent (a Nasiko secret, or in `.env` locally) and restart it.
-2. Ask a question containing `#crash`:
-   *"#crash Is 1450 Franklin St, San Francisco, CA 94109 a rip-off at $3,400 a month? 1 bed, 1 bath."*
-3. The Records agent buys the property record, then the rent estimate. Right after the rent estimate is paid
-   for and written to the ledger, and **before Diagrid hears the step finished**, the process kills
-   itself (`os._exit`, like an out-of-memory kill).
+2. Ask a question containing `#crash` (the page's "Check and kill agent mid-run" button does this):
+   *"#crash Is 111 Jones St, San Francisco, CA 94102 a rip-off at $2,600 a month? It is a studio with 1 bath."*
+3. Records buys the property record and the rent estimate, finishes, and hands off to Street. As
+   Street's first tool (`bedbug_reports`) starts, the process kills itself (`os._exit`, like an
+   out-of-memory kill). Both paid lookups are done and saved in Diagrid's history by then.
 4. The chat shows *"The connection to the agent was lost before it finished replying."* Nasiko
    restarts the container (20 to 90 seconds). Diagrid hands the same workflow to the new process:
-   - Records' first model calls and `property_record` are **not** re-run (replayed from history);
-   - `rent_estimate` **is** re-run (it never reported back), finds its purchase in the ledger, and
-     pays nothing;
-   - the next model call is refused by Nasiko's router, because the chat turn that started the run
-     is over, so the workflow waits for a new message in the same conversation.
-5. Type **continue** in the same chat (confirm *Send anyway*). The run finishes under the new turn
-   and answers *"↻ Recovered after a restart…"* with the verdict. Its receipt says the rent estimate
-   was reused after a restart and nothing was paid twice.
+   - everything Records did, both paid lookups included, is **not** re-run (replayed from history);
+   - the handoff to Street is **not** repeated;
+   - `bedbug_reports`, which never reported back, runs on the new process; then the rest of the run.
+5. Type **continue** in the same chat (the page does this for you). The run finishes and answers
+   *"↻ Recovered after a restart…"* with the verdict. The run's receipt shows each lookup bought once,
+   by two different processes, and the crash record.
 
-Verified on Nasiko's hosted free cluster on 2026-12-11 with real RentCast, Exa and SF 311 data. The
-starter documents a same-turn recovery (no "continue" needed); on our deployment the web chat ended
-the turn as failed, so the demo uses "continue".
+Verified on Nasiko's hosted free cluster on 2026-12-11 with real RentCast, Exa and SF 311 data.
 
 Where to look: the Diagrid Console (**Monitor → Workflows**, same workflow id before and after), the
 agent logs (`grep -E "RECOVERY|LEDGER|CRASH_DEMO"`), and the Nasiko trace for the session.
@@ -103,8 +102,7 @@ uv run tools-demo        # every tool, no model, no Diagrid; paid sources return
 uv run pytest -q
 ```
 
-`tools-demo` works with no keys at all. Run it twice: the second run reuses everything from the
-ledger. The ledger is then a local file (`data/ledger.json`) and the graph is `data/bedbuggin-graph`;
+`tools-demo` works with no keys at all. The ledger is then a local file (`data/ledger.json`) and the graph is `data/bedbuggin-graph`;
 delete both to start fresh.
 
 For a full durable run you need a model key and a Diagrid connection:
@@ -317,19 +315,21 @@ anywhere else, use the real responses saved in `web/samples/`:
 
 Fetch them with relative URLs (`samples/case.json`) while developing, then switch to `/api/...`.
 
-### Developing without spending anything
+### What a check costs
 
-RentCast gives 50 requests a month and each **new** address uses two. Addresses already in the
-ledger are free to check again, crash included, because every lookup is reused:
+Every check buys its lookups: two RentCast requests (50 free a month, then $0.20 each) and one Exa
+search. The page always starts a check fresh (`"fresh": true` on `POST /api/check` forgets what was on
+file for the address first), so the same address can be re-run and behaves the same each time. The
+public backend stops after `WEB_MAX_PAID_RUNS` (default 15) until it is restarted.
 
-- `640 Eddy St, San Francisco, CA 94109` — $2,300, studio, 1 bath (RIP-OFF, 1 bed bug complaint at the building)
-- `1450 Franklin St, San Francisco, CA 94109` — $3,400, 1 bed, 1 bath (FAIR)
-- `111 Jones St, San Francisco, CA 94102` — $2,600, studio, 1 bath (RIP-OFF)
-- `950 Pine St, San Francisco, CA 94108` — $2,900, 1 bed, 1 bath (GOOD DEAL, 3 complaints at the building)
+Each crash makes Nasiko wait longer before restarting the container (25 seconds, then 90, then
+minutes), and the wait resets after about ten minutes without a crash, so don't crash it repeatedly
+right before recording.
 
-Use these while building the page. Each crash makes Nasiko wait longer before restarting the
-container (25 seconds, then 90, then minutes), and the wait resets after about ten minutes without a
-crash, so don't crash it repeatedly right before recording.
+**Per-run diagnostics.** `GET /api/case?…&workflow=<job.workflow_id>` adds two fields for that run
+alone: `run_receipt` (each lookup with `times_bought`, `paid`, the process that bought it, and
+`crashes_survived`) and `savings` (`kept_by_diagrid`: the finished steps, model calls and paid lookups
+that were not repeated; `rerun_step`: the one step that ran again).
 
 ## Where things live
 
@@ -338,7 +338,7 @@ crash, so don't crash it repeatedly right before recording.
 | `bedbuggin/agent.py` | The three agents: role, goal, instructions, tools |
 | `bedbuggin/tools.py` | The six tools. Start here to add a source |
 | `bedbuggin/sources.py` | One function per outside API, plus the canned data |
-| `bedbuggin/ledger.py` | The purchase ledger: pay once, reuse after a restart, the receipt |
+| `bedbuggin/ledger.py` | The purchase ledger: a record of every lookup, the receipt, the crash record |
 | `bedbuggin/graph.py` | Ledger → graph, the case file, and the verdict arithmetic |
 | `bedbuggin/db.py` | The only code that touches Relate |
 | `bedbuggin/durable.py` | The parent workflow that chains the agents; each agent as a Diagrid workflow; the crash demo |
@@ -354,7 +354,7 @@ through `_lookup(...)`, an `ingest` branch in `graph.py`, and add the tool to on
 ## What is real and what is simulated
 
 - **Real:** SF 311 bed bug data (live city open data), Diagrid workflows, the ledger, the graph, the
-  crash and recovery.
+  restart and the recovery. The kill is triggered by the agent itself, on request.
 - **Real when a key is set, otherwise canned and labelled `simulated`:** RentCast and Exa.
 - **Verdict:** plain arithmetic in `graph.verdict()` (asking rent against the estimate's range), so
   the same facts always give the same call and a restart can't change it.
