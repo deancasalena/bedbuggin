@@ -14,3 +14,15 @@ def test_answer_is_cut_out_of_cli_output():
     out = "bedbuggin · agent\n  Checking the records…\n❯ assistant **FAIR** — fine.\n- more\nsession: ses_abc — continue with: …"
     assert web._answer(out) == "**FAIR** — fine.\n- more"
     assert web._answer("Error: reading SSE stream\nCaused by:\n    Peer disconnected") is None
+
+
+def test_agent_workflow_ids_round_trip():
+    from bedbuggin import trace
+
+    turn = trace.workflow_id("ses_abc", "00-" + "a" * 32 + "-" + "b" * 16 + "-01")
+    assert turn.endswith("00") and trace.session_from_workflow_id(turn) == "ses_abc"
+    kids = [trace.child_id(turn, n) for n in (1, 2, 3)]
+    assert [k[-2:] for k in kids] == ["01", "02", "03"]
+    for k in kids:  # every agent carries the turn's traceparent and maps back to the turn
+        assert trace.traceparent_from_workflow_id(k) == trace.traceparent_from_workflow_id(turn)
+        assert trace.parent_id(k) == turn and trace.session_from_workflow_id(k) == "ses_abc"

@@ -34,7 +34,7 @@ from diagrid.agent.crewai import (
 from diagrid.agent.crewai import workflow as crewai_workflow
 
 from . import llm, recovery, telemetry, trace
-from .agent import AGENT_NAME, EXPECTED_OUTPUT, create_agent
+from .agent import AGENT_NAME, ORDER, TEAM, create_agent, create_team
 
 log = logging.getLogger("bedbuggin.durable")
 
@@ -144,11 +144,50 @@ def execute_tool_maybe_crash(ctx: Any, input_data: dict[str, Any]) -> dict[str, 
     return result
 
 
+# ---------------------------------------------------------------- the team
+# One question = one parent workflow that runs the three agents in order. Each
+# agent is Diagrid's own durable agent workflow (every model call and tool call
+# a saved step), started as a CHILD workflow, so the handoff between agents is
+# itself a saved step. After a crash, finished agents are replayed from history
+# and the one that was working resumes at its interrupted step.
+CASE_WORKFLOW = "bedbuggin.case.workflow"
+_agent_workflow_name = ""  # Diagrid's name for the agent workflow; set by Runner
+
+
+def case_workflow(ctx: Any, input_data: dict[str, Any]) -> Any:
+    """Records -> Street -> Judge. Deterministic: it only calls child workflows."""
+    import copy
+
+    notes: list[str] = []
+    iterations = 0
+    out: dict[str, Any] = {}
+    for n, key in enumerate(input_data["order"], start=1):
+        child = copy.deepcopy(input_data["agents"][key])
+        if notes:
+            task = child["task_config"]
+            task["context"] = "\n\n".join(
+                x for x in (task.get("context"), "Handoff notes from the agents who worked before you:\n" + "\n\n".join(notes)) if x
+            )
+        out = yield ctx.call_child_workflow(
+            input_data["agent_workflow"], input=child, instance_id=trace.child_id(ctx.instance_id, n)
+        )
+        if isinstance(out, str):
+            out = _json_loads(out)
+        iterations += int(out.get("iterations") or 0)
+        if out.get("status") != "completed" or not out.get("final_response"):
+            return {**out, "messages": [], "iterations": iterations}  # an agent failed: report it
+        notes.append(f"[{TEAM[key]['name']}] {out['final_response']}")
+    return {**out, "messages": [], "iterations": iterations}  # the Judge's answer
+
+
 class Runner(DaprWorkflowAgentRunner):
     def _register_workflow_components(self) -> None:
         # Diagrid's registration, with our wrapper in place of its LLM activity
         # under the same name, so the workflow's call_activity() lands here.
+        global _agent_workflow_name
+        _agent_workflow_name = self.workflow_name
         rt = self._workflow_runtime
+        rt.register_workflow(case_workflow, name=CASE_WORKFLOW)
         rt.register_workflow(crewai_workflow.agent_workflow, name=self.workflow_name)
         rt.register_activity(call_llm_with_trace, name="call_llm_activity")
         rt.register_activity(execute_tool_maybe_crash, name="execute_tool_activity")
@@ -178,6 +217,12 @@ class DurableAgent:
             raise RuntimeError(SETUP_HINT.format(agent=AGENT_NAME, missing=", ".join(missing)))
         llm.install()
         self._runner = Runner(agent=create_agent(), name=AGENT_NAME)
+        # Each team member's serializable definition (role, goal, instructions, tools).
+        self._configs = {}
+        for key, member in create_team().items():
+            self._runner._agent = member
+            self._configs[key] = self._runner._get_agent_config()
+        self._runner._agent = create_agent()
         self._runner.start()
         log.info("durable runtime started: workflow=%s model=%s", self._runner.workflow_name, llm.describe())
 
@@ -216,6 +261,7 @@ class DurableAgent:
         # waiting for a live flow: this request provides it. Return that answer.
         orphan = recovery.waiting_workflow(skey)
         if orphan:
+            orphan = trace.parent_id(orphan)  # an agent is waiting; the answer comes from its turn
             log.warning("RECOVERY: turn attach workflow=%s (\"continue\" picked up an interrupted question)", orphan)
             question, answer = await self._result(orphan, with_question=True)
             self._remember(session_id, question or prompt, answer)
@@ -228,25 +274,32 @@ class DurableAgent:
 
         history = self._histories.get(session_id, [])
         messages = [*history, Message(role=MessageRole.USER, content=prompt)]
-        wf_input = AgentWorkflowInput(
-            agent_config=r._get_agent_config(),
-            task_config=TaskConfig(description=prompt, expected_output=EXPECTED_OUTPUT, context=context or None),
-            messages=messages,
-            session_id=session_id,
-            iteration=0,
-            max_iterations=r._max_iterations,
-        )
+        agents = {
+            key: AgentWorkflowInput(
+                agent_config=self._configs[key],
+                task_config=TaskConfig(description=prompt, expected_output=TEAM[key]["expected_output"], context=context or None),
+                messages=messages,
+                session_id=session_id,
+                iteration=0,
+                max_iterations=r._max_iterations,
+            ).to_dict()
+            for key in ORDER
+        }
+        # task_config at the top level is what collect() reads the question from.
+        wf_input = {"task_config": {"description": prompt}, "order": list(ORDER), "agents": agents,
+                    "agent_workflow": r.workflow_name}
         instance_id = instance_id or trace.workflow_id(session_id, traceparent)
+        ids = [instance_id, *(trace.child_id(instance_id, n) for n in range(1, len(ORDER) + 1))]
         if CRASH_DEMO and "#crash" in prompt:
-            _started_here.add(instance_id)
-        _begun_here.add(instance_id)
+            _started_here.update(ids)
+        _begun_here.update(ids)
         log.info("turn start workflow=%s traceparent=%s", instance_id, "yes" if traceparent else "MISSING")
         self._live.add(instance_id)
         try:
             await asyncio.to_thread(
                 client.schedule_new_workflow,
-                workflow=crewai_workflow.agent_workflow,
-                input=wf_input.to_dict(),
+                workflow=case_workflow,
+                input=wf_input,
                 instance_id=instance_id,
             )
             _, answer = await self._result(instance_id)

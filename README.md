@@ -1,8 +1,8 @@
 # bedbuggin
 
-**Is this apartment a rip-off?** Give it an address and the asking rent. An agent buys the property
-record and a rent estimate, checks San Francisco bed bug complaints and the web, and answers with a
-verdict and a receipt.
+**Is this apartment a rip-off?** Give it an address and the asking rent. A team of three agents works
+the case: **Records** buys the property record and a rent estimate, **Street** checks San Francisco
+bed bug complaints and the web, and **Judge** answers with a verdict and a receipt.
 
 Kill it halfway through and it finishes the same run, **without paying for any lookup twice**.
 
@@ -15,7 +15,7 @@ Built at Durable Agents Hack Day (2026-12-11) with CrewAI, Diagrid Catalyst, Rel
 ```mermaid
 flowchart LR
     you([You, in Nasiko chat]) --> nasiko[Nasiko<br/>hosts the agent · traces · tokens]
-    nasiko --> agent[CrewAI agent<br/>bedbuggin/agent.py]
+    nasiko --> agent[CrewAI team<br/>Records → Street → Judge]
     agent <-- every step checkpointed --> diagrid[Diagrid Catalyst<br/>durable workflow]
     agent --> tools[tools.py]
     tools --> ledger[(Purchase ledger<br/>Diagrid state store)]
@@ -25,27 +25,32 @@ flowchart LR
     tools --> sf311[SF 311<br/>free]
 ```
 
-One question is one Diagrid workflow. The agent calls these tools in order:
+One question is one parent workflow on Diagrid that runs three CrewAI agents in order. Each agent
+is its own child workflow, so each handoff is a saved step:
 
-| Step | Tool | Source | Cost |
+| Agent | Tools | Source | Cost |
 | --- | --- | --- | --- |
-| 1 | `property_record` | RentCast | paid ($0.20 list price) |
-| 2 | `rent_estimate` | RentCast | paid ($0.20 list price) |
-| 3 | `bedbug_reports` | SF 311 open data | free |
-| 4 | `web_search` | Exa | paid (about $0.007) |
-| 5 | `case_file` | the graph | free: verdict + receipt |
+| **Records** | `property_record`, `rent_estimate` | RentCast | paid ($0.20 list price each) |
+| **Street** | `bedbug_reports`, `web_search` | SF 311 open data, Exa | free, and about $0.007 |
+| **Judge** | `case_file`, `run_cypher` | the graph | free: verdict + receipt |
+
+Each agent ends with a short handoff note, which the next agent gets in its context. A crash resumes
+inside the agent that was working; agents that already finished are replayed from history, not re-run.
 
 ### What each sponsor's product does here
 
-- **Diagrid Catalyst** runs the agent loop as a durable workflow. Every model call and tool call is a
-  saved step. After a crash, finished steps are replayed from history, not re-run
+- **Diagrid Catalyst** runs each agent's loop as a durable workflow and the handoffs between them as
+  a parent workflow. Every model call, tool call and handoff is a saved step. After a crash, finished steps are replayed from history, not re-run
   (`bedbuggin/durable.py`). Its state store also holds the purchase ledger.
 - **Relate by Neo4j** holds the case file as a graph: listing, owner, rent estimate, comparable units,
   bed bug complaints, web pages, and the purchase that paid for each fact (`bedbuggin/graph.py`).
   Check two apartments and they link up wherever they share an owner, a comparable or a complaint.
 - **Nasiko** hosts the container, restarts it when it dies, and traces every model and tool call with
   token counts.
-- **CrewAI** defines the agent and its tools (`bedbuggin/agent.py`, `bedbuggin/tools.py`).
+- **CrewAI** defines the three agents (role, goal, instructions) and their tools
+  (`bedbuggin/agent.py`, `bedbuggin/tools.py`). Diagrid's runner wraps one CrewAI agent at a time, so
+  the team is three durable agent workflows chained by a parent workflow (`case_workflow` in
+  `bedbuggin/durable.py`), not a CrewAI `Crew` object.
 
 ### Why there is a ledger as well as Diagrid
 
@@ -66,12 +71,12 @@ container on the free plan has no disk that survives a restart.
 1. Set `CRASH_DEMO=1` on the agent (a Nasiko secret, or in `.env` locally) and restart it.
 2. Ask a question containing `#crash`:
    *"#crash Is 1450 Franklin St, San Francisco, CA 94109 a rip-off at $3,400 a month? 1 bed, 1 bath."*
-3. The agent buys the property record, then the rent estimate. Right after the rent estimate is paid
+3. The Records agent buys the property record, then the rent estimate. Right after the rent estimate is paid
    for and written to the ledger, and **before Diagrid hears the step finished**, the process kills
    itself (`os._exit`, like an out-of-memory kill).
 4. The chat shows *"The connection to the agent was lost before it finished replying."* Nasiko
    restarts the container (20 to 90 seconds). Diagrid hands the same workflow to the new process:
-   - the first model call and `property_record` are **not** re-run (replayed from history);
+   - Records' first model calls and `property_record` are **not** re-run (replayed from history);
    - `rent_estimate` **is** re-run (it never reported back), finds its purchase in the ledger, and
      pays nothing;
    - the next model call is refused by Nasiko's router, because the chat turn that started the run
@@ -187,16 +192,21 @@ agent needs the `CRASH_DEMO=1` secret, which the deployed one has). Returns `202
   "recovered": true,
   "workflow_id": "bb-ses_…", "session": "ses_…",
   "run": { "workflow_id": "…", "status": "running | completed | failed",
-           "steps": [ { "n": 1, "kind": "model", "tool": null, "started": "…", "finished": "…", "seconds": 1.8, "state": "done" },
-                      { "n": 2, "kind": "tool", "tool": "property_record", "seconds": 1.3, "state": "done" },
-                      { "n": 4, "kind": "tool", "tool": "rent_estimate", "seconds": null, "state": "running" } ] } }
+           "agents": [ { "key": "records", "name": "Records", "workflow_id": "bb-…01", "status": "completed | running | waiting", "steps": 5 },
+                       { "key": "street", "name": "Street", "workflow_id": "bb-…02", "status": "waiting", "steps": 0 },
+                       { "key": "judge", "name": "Judge", "workflow_id": "bb-…03", "status": "waiting", "steps": 0 } ],
+           "steps": [ { "n": 1, "agent": "Records", "kind": "model", "tool": null, "started": "…", "finished": "…", "seconds": 1.8, "state": "done" },
+                      { "n": 2, "agent": "Records", "kind": "tool", "tool": "property_record", "seconds": 1.3, "state": "done" },
+                      { "n": 4, "agent": "Records", "kind": "tool", "tool": "rent_estimate", "seconds": null, "state": "running" } ] } }
 ```
 
 - `status`: `running` → `done` for a normal check. With `crash: true`: `running` → `crashed` (the
   agent died) → `restarting` (Nasiko is bringing the container back; 25 seconds to 3 minutes) →
   `done` with `recovered: true`. The server sends the "continue" message itself.
-- `run` appears a few seconds after the start and is Diagrid's own history of the workflow. Steps
-  alternate model call / tool call. The step that spans the crash stays `running` while the agent
+- `run` appears a few seconds after the start and is Diagrid's own history. `run.agents` is the
+  team in order, each with its own workflow and status (`waiting` until the handoff reaches it);
+  `run.steps` is every model call and tool call across the three agents, each tagged with `agent`.
+  About 13 steps for a full check. The step that spans the crash stays `running` while the agent
   is down, then finishes with a large `seconds`: that is the one to mark "died here, resumed".
 - `answer` is the agent's prose (markdown). For numbers, use `/api/case`, not the prose.
 
@@ -241,7 +251,8 @@ mid-run and fills in as lookups land). `{"found": false}` until the first lookup
 
 | Panel | Data | Sponsor it shows |
 | --- | --- | --- |
-| Verdict and answer | `case.verdict`, `job.answer` | CrewAI (the agent) |
+| Verdict and answer | `case.verdict`, `job.answer` | CrewAI (the Judge's answer) |
+| The team and its handoffs | `job.run.agents` | CrewAI + Diagrid |
 | Run timeline | `job.run.steps`, `job.workflow_id` | Diagrid |
 | Case-file graph | `case.graph` | Relate by Neo4j |
 | Tokens and cost | `/api/trace` | Nasiko |
@@ -279,20 +290,20 @@ crash, so don't crash it repeatedly right before recording.
 
 | File | What it is |
 | --- | --- |
-| `bedbuggin/agent.py` | The agent: role, goal, instructions |
+| `bedbuggin/agent.py` | The three agents: role, goal, instructions, tools |
 | `bedbuggin/tools.py` | The six tools. Start here to add a source |
 | `bedbuggin/sources.py` | One function per outside API, plus the canned data |
 | `bedbuggin/ledger.py` | The purchase ledger: pay once, reuse after a restart, the receipt |
 | `bedbuggin/graph.py` | Ledger → graph, the case file, and the verdict arithmetic |
 | `bedbuggin/db.py` | The only code that touches Relate |
-| `bedbuggin/durable.py` | Runs each question as a Diagrid workflow; the crash demo |
+| `bedbuggin/durable.py` | The parent workflow that chains the agents; each agent as a Diagrid workflow; the crash demo |
 | `bedbuggin/server.py` | The A2A server Nasiko talks to |
 | `bedbuggin/web.py` | Local server for the demo page: `/api/*` and the files in `web/` |
 | `web/` | The demo page (static files) |
 | `AgentCard.json` | Name, description, skills, version |
 
 To add a data source: write the fetch function in `sources.py`, a `@tool` in `tools.py` that calls it
-through `_lookup(...)`, an `ingest` branch in `graph.py`, and a line in the agent's instructions.
+through `_lookup(...)`, an `ingest` branch in `graph.py`, and add the tool to one agent in `agent.py`.
 
 ## What is real and what is simulated
 
