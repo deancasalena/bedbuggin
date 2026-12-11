@@ -302,50 +302,47 @@ def run_job(job: dict[str, Any]) -> None:
 
 # ------------------------------------------------------------------ the case
 def savings(run_receipt: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
-    """Who saved what in one run. Two different things protect a crashed run:
+    """What durable execution saved in one crashed run.
 
-    - Diagrid: every step that FINISHED before the crash is in the workflow
-      history and is replayed, not run again. That covers model calls (tokens)
-      and paid lookups alike. This is durable execution, and it is most of it.
-    - The ledger: the ONE step that was running when the process died has no
-      result in the history, so Diagrid runs it again (activities are "at
-      least once"). If that step had already paid, only an idempotency record
-      stops a second payment. Ours lives in Diagrid's state store.
+    Every step that FINISHED before the crash is in Diagrid's workflow history
+    and is replayed, not run again: model calls (tokens) and paid lookups alike.
+    The one step that was running when the process died has no result in the
+    history, so Diagrid runs it on the new process. Nothing in the app
+    deduplicates purchases; `times_bought` on the receipt shows if a re-run
+    step bought something a second time.
     """
     crashes = run_receipt.get("crashes_survived") or []
     if not crashes:
         return {"crashed": False}
     crash = crashes[0]
-    died_after, at = crash.get("died_after_step"), crash.get("at") or ""
+    died_at = crash.get("died_after_step")
     lookups = {l["source"]: l for l in run_receipt.get("lookups", [])}
     steps = run.get("steps", [])
-    # The interrupted step is the first run of `died_after`; everything before it had finished.
-    cut = next((i for i, s in enumerate(steps) if s.get("tool") == died_after), len(steps))
+    # The interrupted step is the first run of `died_at`; everything before it had finished.
+    cut = next((i for i, s in enumerate(steps) if s.get("tool") == died_at), len(steps))
     kept = steps[:cut]
     kept_lookups = [
         {"source": s["tool"], "what": lookups[s["tool"]]["what"], "paid": lookups[s["tool"]]["paid"]}
         for s in kept if s.get("kind") == "tool" and s.get("tool") in lookups and lookups[s["tool"]]["this_run"] == "bought"
     ]
-    rerun = lookups.get(died_after) or {}
-    rerun_paid = rerun.get("paid", 0.0) if rerun.get("this_run") == "bought" else 0.0
+    rerun = lookups.get(died_at) or {}
     kept_dollars = round(sum(l["paid"] for l in kept_lookups), 4)
+    model_calls = sum(1 for s in kept if s.get("kind") == "model")
     return {
-        "crashed": True, "died_after_step": died_after, "crashed_at": at, "process_that_died": crash.get("process_that_died"),
+        "crashed": True, "died_at_step": died_at, "died_after_step": died_at, "before_paying": bool(crash.get("before_paying")),
+        "crashed_at": crash.get("at") or "", "process_that_died": crash.get("process_that_died"),
         "kept_by_diagrid": {
-            "steps_not_rerun": len(kept), "model_calls_not_repeated": sum(1 for s in kept if s.get("kind") == "model"),
+            "steps_not_rerun": len(kept), "model_calls_not_repeated": model_calls,
             "paid_lookups_not_rebought": kept_lookups, "dollars": kept_dollars,
             "how": "Diagrid replays finished steps from the workflow history instead of running them again.",
         },
         "rerun_step": {
-            "source": died_after, "what": rerun.get("what"), "paid_first_time": rerun_paid, "paid_on_rerun": 0.0,
-            "reused_from_ledger": rerun.get("rerun_reuses", 0) > 0,
-            "how": "Diagrid re-ran this step because it never reported back. The ledger in Diagrid's state store "
-                   "showed it was already paid for, so nothing was bought again.",
+            "source": died_at, "what": rerun.get("what"), "times_bought": rerun.get("times_bought", 0),
+            "paid": rerun.get("paid", 0.0),
+            "how": "This step was starting when the process died, so it had no result in the history. "
+                   "Diagrid ran it on the new process.",
         },
-        "restart_from_scratch_would_have_repeated": {
-            "model_calls": sum(1 for s in kept if s.get("kind") == "model"),
-            "dollars_of_lookups": round(kept_dollars + rerun_paid, 4),
-        },
+        "restart_from_scratch_would_have_repeated": {"model_calls": model_calls, "dollars_of_lookups": kept_dollars},
     }
 
 

@@ -38,6 +38,13 @@ BOOT = uuid.uuid4().hex[:8]
 
 _lock = threading.RLock()
 
+# By default the ledger only RECORDS purchases; it does not stop a repeat. What
+# keeps a crashed run from paying twice is Diagrid alone: finished steps are
+# replayed from the workflow history, never run again. A step that is re-run
+# buys again, and the receipt says so. LEDGER_DEDUP=1 turns the ledger into an
+# idempotency check as well (reuse instead of buying again).
+DEDUP = os.environ.get("LEDGER_DEDUP", "").lower() in ("1", "true", "yes")
+
 # The run (one question = one parent workflow) the current thread is working
 # for. durable.py sets it around each tool call, so every purchase and reuse is
 # tagged with its run and a receipt can be drawn for one run alone.
@@ -217,6 +224,8 @@ def buy(
     `fetch` makes the real call and returns the result to keep. It may include
     "_cost" (what the provider says it charged) and "_simulated" (canned data).
     """
+    if not DEDUP:
+        return _buy_and_record(address, source, fetch, list_price, label)
     with _lock:
         seen: dict[str, Any] = {}
 
@@ -273,16 +282,41 @@ def buy(
         return result, _public(record)
 
 
+def _buy_and_record(address: str, source: str, fetch: Callable[[], dict[str, Any]], list_price: float,
+                    label: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Make the call, then write down that it was made. Every call is a purchase."""
+    result = fetch()
+    cost = result.pop("_cost", None)
+    simulated = bool(result.pop("_simulated", False))
+    paid = 0.0 if simulated else (list_price if cost is None else cost)
+    record: dict[str, Any] = {}
+    with _lock:
+        def done(doc: dict[str, Any]) -> None:
+            prev = doc["entries"].get(source) or {}
+            purchases = [*prev.get("purchases", []), {"run": current_run(), "process": BOOT, "at": _now(), "cost": paid}]
+            record.update(
+                source=source, label=label, state="bought", boot=BOOT, bought_at=_now(), run=current_run(),
+                list_price=list_price, cost=paid, simulated=simulated, reused=0, reused_by=[],
+                possible_double_charge=False, purchases=purchases, result=result,
+            )
+            doc["entries"][source] = dict(record)
+
+        _update(address, done)
+    log.info("LEDGER: bought %s for %r (process %s, $%.3f%s)", source, address, BOOT, paid, " simulated" if simulated else "")
+    return result, _public(record)
+
+
 def _public(e: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in e.items() if k != "result"}
 
 
-def note_crash(address: str, after_step: str, workflow_id: str = "", cause: str = "") -> None:
+def note_crash(address: str, after_step: str, workflow_id: str = "", cause: str = "", before_paying: bool = False) -> None:
     """Record that this process is about to die, so the crash is on the record
     even when the dying container's last log lines never get shipped."""
     def add(doc: dict[str, Any]) -> None:
         doc.setdefault("crashes", []).append(
-            {"process": BOOT, "died_after_step": after_step, "at": _now(), "workflow": workflow_id, "cause": cause}
+            {"process": BOOT, "died_after_step": after_step, "at": _now(), "workflow": workflow_id, "cause": cause,
+             "before_paying": before_paying}
         )
 
     _update(address, add)
@@ -323,7 +357,7 @@ def receipt(address: str, run: str | None = None) -> dict[str, Any]:
 
 def _crash_line(c: dict[str, Any]) -> dict[str, Any]:
     return {"process_that_died": c.get("process"), "died_after_step": c.get("died_after_step"), "at": c.get("at"),
-            "cause": c.get("cause")}
+            "cause": c.get("cause"), "died_at_step": c.get("died_after_step"), "before_paying": bool(c.get("before_paying"))}
 
 
 def _same_run(workflow: str | None, run: str) -> bool:
@@ -334,19 +368,22 @@ def _same_run(workflow: str | None, run: str) -> bool:
 def _run_receipt(entries: list[dict[str, Any]], crashes: list[dict[str, Any]], run: str) -> dict[str, Any]:
     lines, processes = [], set()
     for e in sorted(entries, key=lambda e: e.get("bought_at", "")):
-        bought_here = e.get("run") == run
+        buys = [p for p in e.get("purchases", []) if p.get("run") == run]
+        if not buys and e.get("run") == run and not e.get("purchases"):
+            buys = [{"process": e.get("boot"), "at": e.get("bought_at"), "cost": e.get("cost", 0.0)}]
         mine = [r for r in e.get("reuses", []) if r.get("run") == run]
-        if not bought_here and not mine:
+        if not buys and not mine:
             continue  # this run never touched the lookup
-        processes |= {r.get("process") for r in mine} | ({e.get("boot")} if bought_here else set())
+        processes |= {r.get("process") for r in mine} | {b.get("process") for b in buys}
         lines.append({
             "source": e["source"], "what": e.get("label", ""),
             # bought: paid for in this run. on_file: an earlier check of this address already paid for it.
-            "this_run": "bought" if bought_here else "on_file",
-            "paid": round(e.get("cost", 0.0), 4) if bought_here else 0.0,
-            "bought_by_process": e.get("boot"), "bought_at": e.get("bought_at"),
-            # a step of THIS run asked again for something this run had already bought: the re-run after a crash
-            "rerun_reuses": len(mine) if bought_here else 0,
+            "this_run": "bought" if buys else "on_file",
+            "times_bought": len(buys),  # more than 1 means a step was re-run after it had already paid
+            "paid": round(sum(b.get("cost", 0.0) for b in buys), 4),
+            "bought_by_process": (buys[-1] if buys else e).get("process") or e.get("boot"),
+            "bought_at": (buys[-1].get("at") if buys else e.get("bought_at")),
+            "rerun_reuses": len(mine) if buys else 0,
             "simulated": e.get("simulated", False),
             **({"possible_double_charge": True} if e.get("possible_double_charge") else {}),
         })
@@ -355,7 +392,8 @@ def _run_receipt(entries: list[dict[str, Any]], crashes: list[dict[str, Any]], r
     return {
         "run": run, "lookups": lines,
         "total_paid": round(sum(l["paid"] for l in lines), 4),
-        "bought": sum(1 for l in lines if l["this_run"] == "bought"),
+        "bought": sum(l["times_bought"] for l in lines),
+        "bought_more_than_once": [l["source"] for l in lines if l["times_bought"] > 1],
         "on_file_from_earlier_checks": sum(1 for l in lines if l["this_run"] == "on_file"),
         "rerun_reuses": sum(l["rerun_reuses"] for l in lines),
         "saved_on_rerun": round(sum(l["paid"] * l["rerun_reuses"] for l in lines), 4),

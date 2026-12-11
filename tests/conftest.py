@@ -53,3 +53,12 @@ def agent(workflows):
     a = DurableAgent()
     a._runner = SimpleNamespace(_workflow_client=workflows)
     return a
+
+
+@pytest.fixture(autouse=True)
+def ledger_dedup_for_old_tests(request, monkeypatch):
+    """The ledger records only by default. Tests written for its optional
+    idempotency mode (LEDGER_DEDUP=1) opt in here; `no_dedup` tests don't."""
+    from bedbuggin import ledger
+
+    monkeypatch.setattr(ledger, "DEDUP", "no_dedup" not in request.keywords)

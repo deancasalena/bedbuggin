@@ -1,14 +1,14 @@
 {
   "protocolVersion": "0.3.0",
   "name": "bedbuggin",
-  "description": "Is this apartment a rip-off? Give it an address and the asking rent. A team of three agents works the case: Records buys the property record and a rent estimate, Street checks San Francisco bed bug complaints and the web, Judge gives the verdict with a receipt. Durable on Diagrid: kill it mid-run and it finishes without paying for anything twice.",
+  "description": "Is this apartment a rip-off? Give it an address and the asking rent. A team of three agents works the case: Records buys the property record and a rent estimate, Street checks San Francisco bed bug complaints and the web, Judge gives the verdict with a receipt. Durable on Diagrid: kill it mid-run and the same run finishes, with the finished steps and their paid lookups not repeated.",
   "url": "http://localhost:8000/",
   "preferredTransport": "JSONRPC",
   "provider": {
     "organization": "bedbuggin",
     "url": "https://bedbuggin.com"
   },
-  "version": "0.2.2",
+  "version": "0.3.0",
   "capabilities": {
     "streaming": true,
     "pushNotifications": false,

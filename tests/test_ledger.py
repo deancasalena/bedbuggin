@@ -1,5 +1,7 @@
 """The ledger pays once per address + source, however often a step is re-run."""
 
+import pytest
+
 from bedbuggin import ledger
 
 
@@ -121,3 +123,19 @@ def test_forget_makes_the_next_check_buy_again(tmp_path):
     assert ledger.load("8 Main St, SF")["entries"] == {}
     _, p = ledger.buy("8 Main St, SF", "rent_estimate", fetch, list_price=0.20)
     assert len(calls) == 2 and p["reused"] == 0
+
+
+@pytest.mark.no_dedup
+def test_by_default_every_call_is_a_purchase(tmp_path, monkeypatch):
+    """No dedup: a step that is re-run buys again, and the run's receipt says so."""
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    calls = []
+    fetch = lambda: calls.append(1) or {"rent": 1}
+    ledger.set_run("bb-s-cccccc00")
+    ledger.buy("9 Main St, SF", "rent_estimate", fetch, list_price=0.20)
+    monkeypatch.setattr(ledger, "BOOT", "newproc6")
+    ledger.buy("9 Main St, SF", "rent_estimate", fetch, list_price=0.20)
+    ledger.set_run(None)
+    r = ledger.receipt("9 Main St, SF", run="bb-s-cccccc00")
+    assert len(calls) == 2 and r["lookups"][0]["times_bought"] == 2
+    assert r["total_paid"] == 0.40 and r["bought_more_than_once"] == ["rent_estimate"]

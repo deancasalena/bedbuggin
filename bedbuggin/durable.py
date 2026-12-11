@@ -106,17 +106,21 @@ def call_llm_with_trace(ctx: Any, input_data: dict[str, Any]) -> dict[str, Any]:
 
 # ---------------------------------------------------------------- crash demo
 # CRASH_DEMO=1 plus "#crash" in a question kills this process (os._exit, like an
-# OOM kill or a lost node) right AFTER the tool named by CRASH_AFTER_TOOL
-# (default: rent_estimate, a paid lookup) has done its work and written the
-# ledger, but BEFORE Diagrid hears that the step finished.
+# OOM kill or a lost node) as the tool named by CRASH_AT_TOOL starts. The default
+# is bedbug_reports, the Street agent's first tool: by then the Records agent has
+# finished, so BOTH paid lookups (property record, rent estimate) are done and
+# the handoff to Street has happened.
 #
-# That is the worst moment for a paid call: the money is spent and the workflow
-# doesn't know. Diagrid re-runs the step on the restarted process (activities
-# are "at least once"); the ledger answers "already bought" and nothing is paid
-# again. Steps that finished earlier are not re-run at all. Only the process
-# that STARTED the question crashes, so the restarted one carries on normally.
+# Nothing in the app protects that progress: the ledger only records purchases.
+# Diagrid does. Those steps are in the workflow history, so on the restarted
+# process they are replayed, not run again, and nothing is paid for twice. The
+# interrupted step has no result in the history, so Diagrid runs it on the new
+# process. (What durable execution cannot cover is a kill INSIDE a paying step,
+# after the payment and before the step reports back: that step is re-run and
+# pays again. LEDGER_DEDUP=1 exists for that case; it is off.)
+# Only the process that STARTED the question crashes.
 CRASH_DEMO = os.environ.get("CRASH_DEMO", "").lower() in ("1", "true", "yes")
-CRASH_AFTER_TOOL = os.environ.get("CRASH_AFTER_TOOL", "rent_estimate")
+CRASH_AT_TOOL = os.environ.get("CRASH_AT_TOOL") or "bedbug_reports"
 _started_here: set[str] = set()  # workflow ids whose turn began in this process
 
 
@@ -126,28 +130,26 @@ def execute_tool_maybe_crash(ctx: Any, input_data: dict[str, Any]) -> dict[str, 
     tool = input_data.get("tool_call", {}).get("name") if isinstance(input_data, dict) else None
     from . import ledger as _ledger
 
-    _ledger.set_run(trace.parent_id(ctx.workflow_id))  # purchases and reuses are tagged with their run
-    try:
-        with telemetry.tool_span(tp, tool, **{"workflow.id": ctx.workflow_id}):
-            result = crewai_workflow.execute_tool_activity(ctx, input_data)
-    finally:
-        _ledger.set_run(None)
-    if CRASH_DEMO and ctx.workflow_id in _started_here and tool == CRASH_AFTER_TOOL:
-        log.warning("CRASH_DEMO: killing the process after %s did its work, before the step was recorded (workflow=%s)",
+    if CRASH_DEMO and ctx.workflow_id in _started_here and tool == CRASH_AT_TOOL:
+        log.warning("CRASH_DEMO: killing the process as %s starts, after the paid lookups finished (workflow=%s)",
                     tool, ctx.workflow_id)
         try:  # put the crash on the durable record: a dying container's last log lines can be lost
-            from . import ledger
-
             address = (input_data.get("tool_call", {}).get("args") or {}).get("address")
             if address:
-                ledger.note_crash(address, tool, ctx.workflow_id,
-                                  cause="CRASH_DEMO: the agent killed its own process (os._exit) to simulate an out-of-memory kill")
+                _ledger.note_crash(address, tool, ctx.workflow_id,
+                                   cause="CRASH_DEMO: the agent killed its own process (os._exit) as this step "
+                                         "started, to simulate an out-of-memory kill")
         except Exception as e:  # never let the bookkeeping stop the crash
             log.warning("CRASH_DEMO: could not record the crash (%s)", e)
         logging.shutdown()
         time.sleep(0.5)  # give the log shipper a moment to read the lines above
         os._exit(1)
-    return result
+    _ledger.set_run(trace.parent_id(ctx.workflow_id))  # purchases are tagged with their run
+    try:
+        with telemetry.tool_span(tp, tool, **{"workflow.id": ctx.workflow_id}):
+            return crewai_workflow.execute_tool_activity(ctx, input_data)
+    finally:
+        _ledger.set_run(None)
 
 
 # ---------------------------------------------------------------- the team

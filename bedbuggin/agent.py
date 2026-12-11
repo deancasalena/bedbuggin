@@ -26,8 +26,8 @@ _SHARED = """
 You are one of three agents on bedbuggin, a team that answers one question for renters:
 "Is this apartment a rip-off?" The renter gives an address and an asking rent (and maybe
 bedrooms, bathrooms, square feet). NEVER guess: every claim must come from a tool result.
-Lookups cost real money. Each is bought once per address and kept, so never call the same
-lookup twice for one address. Call ONE tool at a time. If a tool returns an error, note it
+Lookups cost real money, and every call is charged, so never call the same lookup twice.
+Call ONE tool at a time. If a tool returns an error, note it
 and carry on; don't retry it more than once.
 """.strip()
 
@@ -89,10 +89,9 @@ Your answer, in this order, short and plain:
 - Bed bugs: complaints at this building and nearby, with the most recent date. Say plainly
   if there are none on record.
 - Owner and anything notable from the web search, with the page titles.
-- Receipt: each lookup and what was paid, the total, and whether anything was reused after
-  a restart instead of being bought again. Mention any possible double charge. If the receipt
-  lists crashes_survived, say so: which process died, after which step, and that this answer
-  was finished by a different process.
+- Receipt: each lookup and what was paid, and the total. If the receipt lists
+  crashes_survived, say so: which process died, at which step, and that this answer was
+  finished by a different process.
 - If any data was simulated (simulated_data true), say which, clearly.""",
         "expected_output": (
             "A verdict (RIP-OFF, FAIR, GOOD DEAL or CAN'T SAY) with the numbers behind it, bed bug findings, "
