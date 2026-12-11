@@ -28,9 +28,9 @@ main, .foot { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 .conn.live { color: var(--ink); } .conn.live::before { background: var(--ink); }
 
 /* hero: the form beside the drawing */
-.hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 44px; padding: 40px 0 30px; align-items: start; scroll-margin-top: 8px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 56px; padding: 40px 0 30px; align-items: start; scroll-margin-top: 8px; }
 h1 { font: 900 46px/1.04 var(--display); letter-spacing: -.02em; margin: 0 0 14px; }
-h1 .q { color: var(--red); }
+h1 .q { color: var(--red); white-space: nowrap; }
 .lede { margin: 0 0 24px; color: var(--soft); font-size: 17px; }
 form { display: grid; gap: 16px; }
 .field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -52,7 +52,7 @@ input::placeholder { color: var(--soft); opacity: .7; }
 
 /* the stage */
 .stage { margin: 0; min-width: 0; }
-.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene { display: block; width: 100%; max-width: 500px; margin: 0 auto; height: auto; overflow: visible; }
 /* Zero-specificity defaults, so any class below wins; fill="" and stroke="" attributes are left alone. */
 :where(.scene :is(path, rect, circle, ellipse, line)) { vector-effect: non-scaling-stroke; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
 :where(.scene :is(path, rect, circle, ellipse, line):not([fill])) { fill: none; }
@@ -106,7 +106,6 @@ input::placeholder { color: var(--soft); opacity: .7; }
 @keyframes thud { from { opacity: 0; scale: 2.2; } }
 
 figcaption { border-top: 1px solid var(--hair); margin-top: 6px; padding-top: 14px; }
-.idle { margin: 0; color: var(--soft); text-align: center; font-size: 15px; }
 .status { display: flex; gap: 12px; align-items: center; }
 .status strong { display: block; font-size: 18px; font-weight: 650; line-height: 1.3; }
 .status span { color: var(--soft); font-size: 15px; }
