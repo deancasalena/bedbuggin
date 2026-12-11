@@ -69,13 +69,20 @@ container on the free plan has no disk that survives a restart.
 3. The agent buys the property record, then the rent estimate. Right after the rent estimate is paid
    for and written to the ledger, and **before Diagrid hears the step finished**, the process kills
    itself (`os._exit`, like an out-of-memory kill).
-4. Nasiko restarts the container. Diagrid hands the same workflow to the new process:
+4. The chat shows *"The connection to the agent was lost before it finished replying."* Nasiko
+   restarts the container (20 to 90 seconds). Diagrid hands the same workflow to the new process:
    - the first model call and `property_record` are **not** re-run (replayed from history);
    - `rent_estimate` **is** re-run (it never reported back), finds its purchase in the ledger, and
      pays nothing;
-   - the remaining steps run for the first time.
-5. The answer arrives in the same chat turn. Its receipt shows two process ids and
-   `reused_after_restart: 1` on the rent estimate.
+   - the next model call is refused by Nasiko's router, because the chat turn that started the run
+     is over, so the workflow waits for a new message in the same conversation.
+5. Type **continue** in the same chat (confirm *Send anyway*). The run finishes under the new turn
+   and answers *"↻ Recovered after a restart…"* with the verdict. Its receipt says the rent estimate
+   was reused after a restart and nothing was paid twice.
+
+Verified on Nasiko's hosted free cluster on 2026-12-11 with real RentCast, Exa and SF 311 data. The
+starter documents a same-turn recovery (no "continue" needed); on our deployment the web chat ended
+the turn as failed, so the demo uses "continue".
 
 Where to look: the Diagrid Console (**Monitor → Workflows**, same workflow id before and after), the
 agent logs (`grep -E "RECOVERY|LEDGER|CRASH_DEMO"`), and the Nasiko trace for the session.
