@@ -173,7 +173,7 @@ export default function App() {
       <main>
         <section className="hero" ref={heroRef}>
           <div className="ask">
-            <h1>Is this apartment a rip-off?</h1>
+            <h1>Is this apartment a <span className="q">rip-off?</span></h1>
             <p className="lede">Enter a San Francisco listing. Three agents buy the property record and a rent estimate, check bed bug complaints and the web, and come back with a verdict.</p>
             <form onSubmit={submit} noValidate>
               <label className="field">

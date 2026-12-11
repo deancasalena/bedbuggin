@@ -3,7 +3,7 @@
   --ink: #1a1c20;        /* off-black, never #000 */
   --soft: #5a5f66;
   --hair: #1a1c2033;
-  --red: #b4261d;        /* the one spot colour: the crash and the RIP-OFF stamp */
+  --red: #a51c3a;        /* the one spot colour, a bright burgundy: the crash, the RIP-OFF stamp, the masthead */
   --display: "Playfair Display", Georgia, serif;
   --serif: "Old Standard TT", Georgia, "Times New Roman", serif;
   --type: "Special Elite", "Courier New", monospace;
@@ -19,15 +19,16 @@ main, .mast, .foot { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 
 /* masthead */
 .mast { text-align: center; padding-top: 14px; }
-.mast-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.mast-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); border-bottom: 1px solid var(--red); padding-bottom: 8px; }
 .conn::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); margin-right: 7px; }
 .conn.live { color: var(--ink); } .conn.live::before { background: var(--ink); }
 .mast-title { font: italic 900 76px/1 var(--display); letter-spacing: -.02em; margin: 14px 0 4px; }
-.mast-sub { font-style: italic; color: var(--soft); padding-bottom: 12px; border-bottom: 3px double var(--ink); }
+.mast-sub { font-style: italic; color: var(--soft); padding-bottom: 12px; border-bottom: 3px double var(--red); }
 
 /* hero: the form beside the drawing */
 .hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 44px; padding: 34px 0 30px; align-items: start; scroll-margin-top: 8px; }
 h1 { font: 900 46px/1.04 var(--display); letter-spacing: -.02em; margin: 0 0 14px; }
+h1 .q { color: var(--red); }
 .lede { margin: 0 0 22px; color: var(--soft); }
 form { display: grid; gap: 18px; }
 .field { display: grid; gap: 4px; border: 0; padding: 0; margin: 0; min-width: 0; }
