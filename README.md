@@ -250,6 +250,47 @@ mid-run and fills in as lookups land). `{"found": false}` until the first lookup
 
 **`GET /api/health`** — `{ "ok": true, … }`.
 
+### The public backend (api.bedbuggin.com)
+
+The same server also runs on Fly.io as the app `bedbuggin-api`, so the page at bedbuggin.com can run
+live checks. It is protected by one shared passphrase: no users, no database.
+
+```
+bedbuggin.com (GitHub Pages, static)  →  api.bedbuggin.com (Fly.io, bedbuggin/web.py)  →  Nasiko → agent
+```
+
+**What the page must do**
+
+1. Pick the API base: same origin on `localhost` (`uv run web`), otherwise `https://api.bedbuggin.com`.
+2. `GET /api/health` returns `"login_required": true` on the public backend.
+3. `POST /api/login` with `{ "passphrase": "…" }` returns `{ "token": "…", "expires": "…" }`, or `401`.
+   Keep the token in `sessionStorage` and send it on every other call as
+   `Authorization: Bearer <token>`. It lasts 12 hours. No cookies are used.
+4. Any endpoint answers `401` with `"login_required": true` when the token is missing or expired:
+   ask for the passphrase again.
+5. `POST /api/check` can answer `429` when the server has used its allowance of new addresses (each
+   new address buys two RentCast lookups; addresses already checked are always allowed). Show the
+   `error` text.
+6. If the API can't be reached at all, fall back to sample mode (`web/samples/`).
+
+`web/index.html` (the placeholder) does all six in about 25 lines; copy its `api()` helper.
+
+**Running it**
+
+```bash
+fly deploy --app bedbuggin-api --remote-only      # after changing bedbuggin/web.py
+fly logs --app bedbuggin-api
+```
+
+Its secrets (set with `fly secrets`): `WEB_PASSPHRASE`, `WEB_SECRET` (signs tokens),
+`DIAGRID_API_KEY` (read-only, project-scoped), `NASIKO_CONFIG_B64` (the `nasiko` CLI's login), and the
+deployed agent's four `DAPR_*` values for reading the ledger. Two of these expire on 2026-12-18: the
+Diagrid key and the Nasiko login. Other settings: `WEB_MAX_NEW_ADDRESSES` (default 8, counted since
+the server started) and `WEB_ALLOWED_ORIGINS`.
+
+The passphrase is in Dean's local `.env` as `BEDBUGGIN_SITE_PASSPHRASE`. Change it with
+`fly secrets set WEB_PASSPHRASE=… --app bedbuggin-api`.
+
 ### Which panel shows which sponsor
 
 | Panel | Data | Sponsor it shows |
@@ -302,7 +343,8 @@ crash, so don't crash it repeatedly right before recording.
 | `bedbuggin/durable.py` | The parent workflow that chains the agents; each agent as a Diagrid workflow; the crash demo |
 | `bedbuggin/server.py` | The A2A server Nasiko talks to |
 | `bedbuggin/web.py` | Local server for the demo page: `/api/*` and the files in `web/` |
-| `web/` | The demo page (static files) |
+| `web/` | The demo page (static files), published to bedbuggin.com by `.github/workflows/pages.yml` |
+| `Dockerfile.web`, `fly.toml` | The public backend on Fly.io (`bedbuggin-api`) |
 | `AgentCard.json` | Name, description, skills, version |
 
 To add a data source: write the fetch function in `sources.py`, a `@tool` in `tools.py` that calls it

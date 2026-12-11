@@ -26,3 +26,14 @@ def test_agent_workflow_ids_round_trip():
     for k in kids:  # every agent carries the turn's traceparent and maps back to the turn
         assert trace.traceparent_from_workflow_id(k) == trace.traceparent_from_workflow_id(turn)
         assert trace.parent_id(k) == turn and trace.session_from_workflow_id(k) == "ses_abc"
+
+
+def test_passphrase_login_tokens(monkeypatch):
+    monkeypatch.setattr(web, "PASSPHRASE", "four words go here")
+    monkeypatch.setattr(web, "_failed_logins", [])
+    assert not web.passphrase_ok("wrong") and web.passphrase_ok("four words go here")
+    token, _ = web.make_token()
+    assert web.token_ok(token)
+    assert not web.token_ok(token[:-1] + ("0" if token[-1] != "0" else "1"))  # tampered
+    assert not web.token_ok("1." + token.split(".")[1])  # expired
+    assert not web.token_ok("garbage")
