@@ -139,6 +139,128 @@ RentCast's free plan is 50 requests a month and each real check uses two. Develo
 `STARTER_README.md` and `BUILD_NOTES.md` have the long version of every step and every problem the
 starter's authors hit. Bump `version` in `AgentCard.json` for each deploy.
 
+## The demo page (frontend)
+
+`web/` holds a static page. `bedbuggin/web.py` is a small local server that serves it and gives it a
+JSON API. The browser never talks to Nasiko or Diagrid: the server does, through the `nasiko` and
+`diagrid` CLIs you are signed in to, so no key reaches the page.
+
+```
+browser → local server (uv run web) → Nasiko → deployed agent → Diagrid · Relate · RentCast · Exa · SF 311
+```
+
+```bash
+uv run web          # http://localhost:8787  (serves web/index.html and /api/*)
+```
+
+Needs: `diagrid login` and `nasiko auth login` done on this machine, and the agent deployed on
+Nasiko. It does **not** need the model key or the data-source keys.
+
+**Who owns what.** The page is everything under `web/`; change it freely (`web/index.html` is a
+bare placeholder that exercises every endpoint). Don't change `bedbuggin/web.py`'s response shapes
+without updating this section. A dev server on another localhost port (Vite etc.) may call the API:
+CORS allows any `http://localhost:*` origin.
+
+### API
+
+**`POST /api/check`** starts one check on the deployed agent. One at a time: a second call while one
+is running returns `409`.
+
+```json
+{ "address": "640 Eddy St, San Francisco, CA 94109", "asking_rent": 2300,
+  "bedrooms": 0, "bathrooms": 1, "crash": false }
+```
+
+`bedrooms: 0` means a studio; `bedrooms` and `bathrooms` are optional. `crash: true` adds `#crash`
+to the question, so the agent kills its own process right after paying for the rent estimate (the
+agent needs the `CRASH_DEMO=1` secret, which the deployed one has). Returns `202` with the job.
+
+**`GET /api/job/{id}`** — poll this every 2 seconds.
+
+```json
+{ "id": "01882b7491",
+  "status": "running | crashed | restarting | done | failed",
+  "address": "…", "asking_rent": 2300, "crash": false,
+  "question": "Is 640 Eddy St… a rip-off at $2,300 a month? It is a studio with 1 bath.",
+  "started": "2026-12-11T21:44:02Z", "finished": "…",
+  "answer": "**RIP-OFF** — …markdown from the agent…",
+  "recovered": true,
+  "workflow_id": "bb-ses_…", "session": "ses_…",
+  "run": { "workflow_id": "…", "status": "running | completed | failed",
+           "steps": [ { "n": 1, "kind": "model", "tool": null, "started": "…", "finished": "…", "seconds": 1.8, "state": "done" },
+                      { "n": 2, "kind": "tool", "tool": "property_record", "seconds": 1.3, "state": "done" },
+                      { "n": 4, "kind": "tool", "tool": "rent_estimate", "seconds": null, "state": "running" } ] } }
+```
+
+- `status`: `running` → `done` for a normal check. With `crash: true`: `running` → `crashed` (the
+  agent died) → `restarting` (Nasiko is bringing the container back; 25 seconds to 3 minutes) →
+  `done` with `recovered: true`. The server sends the "continue" message itself.
+- `run` appears a few seconds after the start and is Diagrid's own history of the workflow. Steps
+  alternate model call / tool call. The step that spans the crash stays `running` while the agent
+  is down, then finishes with a large `seconds`: that is the one to mark "died here, resumed".
+- `answer` is the agent's prose (markdown). For numbers, use `/api/case`, not the prose.
+
+**`GET /api/case?address=…&asking_rent=…`** — the structured result, read from the deployed agent's
+purchase ledger and built into a Relate graph locally. Call it when the job is `done` (it also works
+mid-run and fills in as lookups land). `{"found": false}` until the first lookup is bought.
+
+```json
+{ "found": true,
+  "listing": { "address": "…", "asking_rent": 2300, "bedrooms": 0, "estimate": 1950, "estimate_low": 1660, "estimate_high": 2240, "year_built": 1925 },
+  "verdict": { "call": "RIP-OFF | FAIR | GOOD DEAL | CAN'T SAY", "why": "asking is 17.9% above the estimate; …",
+               "percent_vs_estimate": 17.9, "dollars_vs_estimate": 350, "comparable_median": 1895,
+               "comparables_cheaper_than_asking": 3, "comparables_total": 5,
+               "bed_bug_warning": "1 bed bug complaint(s) on record at this building" },
+  "comparables": [ { "address": "669 Ellis St, Apt 7…", "rent": 1895, "bedrooms": 0, "sqft": 300, "miles": 0.1, "similarity": 0.98 } ],
+  "bed_bug_complaints": { "same_building": 1, "nearby_total": 26, "within_metres": 150, "most_recent": "2026-10-19",
+                          "reports_shown": [ { "id": "…", "date": "2020-03-12", "status": "Closed", "address": "640 Eddy St", "meters_away": 0, "same_building": true } ] },
+  "owners": [ { "name": "…", "type": "Organization", "other_listings_checked": [] } ],
+  "web": [ { "title": "…", "url": "…", "published": "…", "excerpt": "…" } ],
+  "receipt": { "lookups": [ { "source": "rent_estimate", "what": "RentCast rent estimate + comparables", "paid": 0.2,
+                              "bought_by_process": "2bd2f1b2", "bought_at": "…", "reused_after_restart": 1, "simulated": false } ],
+               "total_paid": 0.207, "times_a_restart_would_have_paid_again": 1, "saved_by_not_paying_twice": 0.2,
+               "crashes_survived": [ { "process_that_died": "981ff037", "died_after_step": "rent_estimate", "at": "…", "cause": "CRASH_DEMO: …" } ],
+               "processes_involved": [ "2bd2f1b2", "ca766d0c" ] },
+  "graph": { "nodes": [ { "id": "640-eddy-st-…", "type": "Listing | Owner | RentEstimate | Comparable | Complaint | WebPage | Purchase", "label": "…", "props": {} } ],
+             "edges": [ { "from": "…", "to": "…", "type": "OWNED_BY | HAS_ESTIMATE | COMPARABLE_TO | NEAR | MENTIONED_IN | PAID_FOR | BOUGHT_IN" } ] } }
+```
+
+`verdict.bed_bug_warning` and `receipt.lookups[].possible_double_charge` appear only when they apply.
+`receipt.crashes_survived` is empty unless a crash was recorded for that address.
+
+**`GET /api/trace?session=…`** — Nasiko's numbers for the job's `session`.
+
+```json
+{ "session": "ses_…", "traces": 1, "tokens": 18067, "prompt_tokens": 17609, "completion_tokens": 458,
+  "model_cost_usd": 0.0199, "view_url": "https://app.nasiko.com/sessions/ses_…" }
+```
+
+**`GET /api/health`** — `{ "ok": true, … }`.
+
+### Which panel shows which sponsor
+
+| Panel | Data | Sponsor it shows |
+| --- | --- | --- |
+| Verdict and answer | `case.verdict`, `job.answer` | CrewAI (the agent) |
+| Run timeline | `job.run.steps`, `job.workflow_id` | Diagrid |
+| Case-file graph | `case.graph` | Relate by Neo4j |
+| Tokens and cost | `/api/trace` | Nasiko |
+| Receipt | `case.receipt` | the ledger (Diagrid state store) |
+
+### Developing without spending anything
+
+RentCast gives 50 requests a month and each **new** address uses two. Addresses already in the
+ledger are free to check again, crash included, because every lookup is reused:
+
+- `640 Eddy St, San Francisco, CA 94109` — $2,300, studio, 1 bath (RIP-OFF, 1 bed bug complaint at the building)
+- `1450 Franklin St, San Francisco, CA 94109` — $3,400, 1 bed, 1 bath (FAIR)
+- `111 Jones St, San Francisco, CA 94102` — $2,600, studio, 1 bath (RIP-OFF)
+- `950 Pine St, San Francisco, CA 94108` — $2,900, 1 bed, 1 bath (GOOD DEAL, 3 complaints at the building)
+
+Use these while building the page. Each crash makes Nasiko wait longer before restarting the
+container (25 seconds, then 90, then minutes), and the wait resets after about ten minutes without a
+crash, so don't crash it repeatedly right before recording.
+
 ## Where things live
 
 | File | What it is |
@@ -151,6 +273,8 @@ starter's authors hit. Bump `version` in `AgentCard.json` for each deploy.
 | `bedbuggin/db.py` | The only code that touches Relate |
 | `bedbuggin/durable.py` | Runs each question as a Diagrid workflow; the crash demo |
 | `bedbuggin/server.py` | The A2A server Nasiko talks to |
+| `bedbuggin/web.py` | Local server for the demo page: `/api/*` and the files in `web/` |
+| `web/` | The demo page (static files) |
 | `AgentCard.json` | Name, description, skills, version |
 
 To add a data source: write the fetch function in `sources.py`, a `@tool` in `tools.py` that calls it

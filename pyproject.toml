@@ -26,6 +26,7 @@ serve = "bedbuggin.server:main"
 ask = "bedbuggin.cli:main"
 graph-query = "bedbuggin.query:main"
 tools-demo = "bedbuggin.tools_demo:main"
+web = "bedbuggin.web:main"
 diagrid-env = "bedbuggin.setup_cli:env_main"
 nasiko-secrets = "bedbuggin.setup_cli:secrets_main"
 
