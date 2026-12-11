@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.rl
+data/
+.DS_Store
+node_modules/
+.nasiko/
+*.log
+*.zip

@@ -1,0 +1,92 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "bedbuggin",
+  "description": "Is this apartment a rip-off? Give it an address and the asking rent. It buys the property record and a rent estimate, checks San Francisco bed bug complaints and the web, and returns a verdict with a receipt. Durable on Diagrid: kill it mid-run and it finishes without paying for anything twice.",
+  "url": "http://localhost:8000/",
+  "preferredTransport": "JSONRPC",
+  "provider": {
+    "organization": "bedbuggin",
+    "url": "https://bedbuggin.com"
+  },
+  "version": "0.1.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": false,
+    "extensions": [
+      {
+        "uri": "urn:nasiko:a2a:resumable-tasks:v1",
+        "description": "Finishes a task interrupted by a restart when asked with GetTask",
+        "required": false
+      }
+    ]
+  },
+  "securitySchemes": {},
+  "security": [],
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "rip-off-check",
+      "name": "Rip-off check",
+      "description": "Compare an apartment's asking rent with a rent estimate and comparable units for that exact address.",
+      "tags": [
+        "rent",
+        "apartments",
+        "pricing"
+      ],
+      "examples": [
+        "Is 1450 Franklin St, San Francisco, CA 94109 a rip-off at $3,400 a month? 1 bed, 1 bath."
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain"
+      ]
+    },
+    {
+      "id": "bed-bug-check",
+      "name": "Bed bug check",
+      "description": "Find bed bug complaints filed with San Francisco 311 at a building and near it.",
+      "tags": [
+        "bed bugs",
+        "311",
+        "san francisco"
+      ],
+      "examples": [
+        "Any bed bug complaints at 1450 Franklin St, San Francisco?"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain"
+      ]
+    },
+    {
+      "id": "case-file",
+      "name": "Case file and receipt",
+      "description": "Show what is on file for addresses already checked, what each lookup cost, and what a restart reused instead of buying again.",
+      "tags": [
+        "graph",
+        "receipt",
+        "durable"
+      ],
+      "examples": [
+        "What did you pay for on the Franklin St check?",
+        "Do any of the places I checked share an owner?"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain"
+      ]
+    }
+  ]
+}

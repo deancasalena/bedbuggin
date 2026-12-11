@@ -1,0 +1,253 @@
+"""The purchase ledger: one record per address of every lookup we bought.
+
+Why it exists: Diagrid replays FINISHED steps from its history, but the step
+that was running when the process died runs again (activities are "at least
+once"). For a paid lookup that would mean paying twice. So every lookup goes
+through `buy()`, which checks the ledger first and only calls the paid API when
+the ledger has no result for that address + source.
+
+The ledger must outlive the container, so it lives in the Diagrid (Dapr) state
+store of the project the agent is connected to. Without a Diagrid connection
+(unit tests, `uv run tools-demo`) it falls back to a local JSON file.
+
+What it can't fix: a crash in the instant between the paid API answering and
+the ledger write. `buy()` records an "in flight" marker before the call, so
+when that happens the receipt flags the lookup as a possible double charge
+instead of hiding it.
+"""
+
+import json
+import logging
+import os
+import re
+import threading
+import time
+import uuid
+from pathlib import Path
+from typing import Any, Callable
+
+import httpx
+
+log = logging.getLogger("bedbuggin.ledger")
+
+# A new id every time the process starts: the receipt shows which process
+# bought what, so a restart is visible in the data.
+BOOT = uuid.uuid4().hex[:8]
+
+_lock = threading.RLock()
+
+
+def address_key(address: str) -> str:
+    """'1 Main St, Apt 2, SF' -> '1-main-st-apt-2-sf' (stable id for an address)."""
+    return re.sub(r"[^a-z0-9]+", "-", address.lower()).strip("-")
+
+
+class Conflict(Exception):
+    """Someone else changed the record since we read it."""
+
+
+# ------------------------------------------------------------------ backends
+class FileStore:
+    """Local fallback: one JSON file. Good enough for tests and local demos."""
+
+    def __init__(self, path: str | None = None) -> None:
+        self.path = Path(path or os.environ.get("LEDGER_FILE", "data/ledger.json"))
+
+    def _all(self) -> dict[str, Any]:
+        try:
+            return json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            return {}
+
+    def get(self, key: str) -> tuple[dict[str, Any] | None, str | None]:
+        doc = self._all().get(key)
+        return doc, (str(doc.get("_v", 0)) if doc else None)
+
+    def put(self, key: str, doc: dict[str, Any], etag: str | None) -> None:
+        everything = self._all()
+        current = everything.get(key)
+        if (str(current.get("_v", 0)) if current else None) != etag:
+            raise Conflict(key)
+        doc["_v"] = int(etag or 0) + 1
+        everything[key] = doc
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(everything, indent=1))
+        tmp.replace(self.path)
+
+    def describe(self) -> str:
+        return f"local file {self.path}"
+
+
+class DaprStore:
+    """The Diagrid project's state store, over Dapr's HTTP state API."""
+
+    def __init__(self) -> None:
+        self.base = os.environ["DAPR_HTTP_ENDPOINT"].rstrip("/")
+        self.http = httpx.Client(headers={"dapr-api-token": os.environ["DAPR_API_TOKEN"]}, timeout=15)
+        self.store = os.environ.get("LEDGER_STORE") or self._discover()
+
+    def _discover(self) -> str:
+        """Pick the project's key-value store (not the agent registry)."""
+        r = self.http.get(f"{self.base}/v1.0/metadata")
+        r.raise_for_status()
+        names = [c["name"] for c in r.json().get("components", []) if c.get("type", "").startswith("state.")]
+        plain = [n for n in names if "registry" not in n and "workflow" not in n]
+        if not (plain or names):
+            raise RuntimeError("the Diagrid project has no state store; set LEDGER_STORE")
+        return (plain or names)[0]
+
+    def get(self, key: str) -> tuple[dict[str, Any] | None, str | None]:
+        r = self.http.get(f"{self.base}/v1.0/state/{self.store}/{key}")
+        if r.status_code == 204 or not r.content:
+            return None, None
+        r.raise_for_status()
+        return r.json(), r.headers.get("etag")
+
+    def put(self, key: str, doc: dict[str, Any], etag: str | None) -> None:
+        item: dict[str, Any] = {"key": key, "value": doc, "options": {"concurrency": "first-write"}}
+        if etag:
+            item["etag"] = etag
+        r = self.http.post(f"{self.base}/v1.0/state/{self.store}", json=[item])
+        if r.status_code in (409, 412) or (r.status_code >= 400 and "etag" in r.text.lower()):
+            raise Conflict(key)
+        r.raise_for_status()
+
+    def describe(self) -> str:
+        return f"Diagrid state store '{self.store}'"
+
+
+_store: Any = None
+
+
+def store() -> Any:
+    global _store
+    with _lock:
+        if _store is None:
+            if os.environ.get("DAPR_HTTP_ENDPOINT") and os.environ.get("DAPR_API_TOKEN") and not os.environ.get("LEDGER_FILE"):
+                try:
+                    _store = DaprStore()
+                except Exception as e:  # don't take the agent down; say so loudly
+                    log.error("ledger: Diagrid state store unavailable (%s); using a local file", e)
+                    _store = FileStore()
+            else:
+                _store = FileStore()
+            log.info("ledger: %s (process %s)", _store.describe(), BOOT)
+        return _store
+
+
+def use(backend: Any) -> None:
+    """Swap the backend (tests)."""
+    global _store
+    _store = backend
+
+
+# ------------------------------------------------------------------ the case
+def _key(address: str) -> str:
+    return f"case-{address_key(address)}"
+
+
+def load(address: str) -> dict[str, Any]:
+    doc, _ = store().get(_key(address))
+    return doc or {"address": address, "entries": {}}
+
+
+def _update(address: str, change: Callable[[dict[str, Any]], Any]) -> Any:
+    """Read-modify-write with retry when another writer got in first."""
+    for attempt in range(8):
+        doc, etag = store().get(_key(address))
+        doc = doc or {"address": address, "entries": {}}
+        out = change(doc)
+        try:
+            store().put(_key(address), doc, etag)
+            return out
+        except Conflict:
+            time.sleep(0.05 * (attempt + 1))
+    raise RuntimeError(f"ledger: could not save {address!r} after 8 attempts")
+
+
+def buy(
+    address: str,
+    source: str,
+    fetch: Callable[[], dict[str, Any]],
+    *,
+    list_price: float = 0.0,
+    label: str = "",
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Return (result, purchase record) for one lookup, paying at most once.
+
+    `fetch` makes the real call and returns the result to keep. It may include
+    "_cost" (what the provider says it charged) and "_simulated" (canned data).
+    """
+    with _lock:
+        seen: dict[str, Any] = {}
+
+        def check(doc: dict[str, Any]) -> None:
+            e = doc["entries"].get(source)
+            if e and e.get("state") == "bought":
+                e["reused"] = e.get("reused", 0) + 1
+                e.setdefault("reused_by", []).append(BOOT)
+                seen.update(e)
+            else:
+                # In flight. If an earlier process left this marker, it died
+                # mid-purchase and we can't know whether it was charged.
+                orphan = bool(e and e.get("state") == "buying" and e.get("boot") != BOOT)
+                doc["entries"][source] = {
+                    "source": source, "label": label, "state": "buying", "boot": BOOT,
+                    "started_at": _now(), "possible_double_charge": orphan or bool(e and e.get("possible_double_charge")),
+                }
+
+        _update(address, check)
+        if seen:
+            log.warning("LEDGER: %s for %r already bought by process %s; reused, nothing paid", source, address, seen.get("boot"))
+            return seen["result"], _public(seen)
+
+        result = fetch()
+        cost = result.pop("_cost", None)
+        simulated = bool(result.pop("_simulated", False))
+        record: dict[str, Any] = {}
+
+        def done(doc: dict[str, Any]) -> None:
+            prev = doc["entries"].get(source, {})
+            record.update(
+                source=source, label=label, state="bought", boot=BOOT, bought_at=_now(),
+                list_price=list_price, cost=0.0 if simulated else (list_price if cost is None else cost),
+                simulated=simulated, reused=0, reused_by=[],
+                possible_double_charge=bool(prev.get("possible_double_charge")), result=result,
+            )
+            doc["entries"][source] = dict(record)
+
+        _update(address, done)
+        log.info("LEDGER: bought %s for %r (process %s, $%.3f%s)", source, address, BOOT, record["cost"], " simulated" if simulated else "")
+        return result, _public(record)
+
+
+def _public(e: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in e.items() if k != "result"}
+
+
+def receipt(address: str) -> dict[str, Any]:
+    """What was bought for this address, by which process, and what it cost."""
+    entries = [e for e in load(address)["entries"].values() if e.get("state") == "bought"]
+    lines = [
+        {
+            "source": e["source"], "what": e.get("label", ""), "paid": round(e.get("cost", 0.0), 4),
+            "bought_by_process": e.get("boot"), "bought_at": e.get("bought_at"),
+            "reused_after_restart": e.get("reused", 0), "simulated": e.get("simulated", False),
+            **({"possible_double_charge": True} if e.get("possible_double_charge") else {}),
+        }
+        for e in sorted(entries, key=lambda e: e.get("bought_at", ""))
+    ]
+    saved = sum(e.get("list_price", 0.0) * e.get("reused", 0) for e in entries)
+    return {
+        "lookups": lines,
+        "total_paid": round(sum(l["paid"] for l in lines), 4),
+        "times_a_restart_would_have_paid_again": sum(l["reused_after_restart"] for l in lines),
+        "saved_by_not_paying_twice": round(saved, 4),
+        "this_process": BOOT,
+        "processes_involved": sorted({e.get("boot") for e in entries} | {b for e in entries for b in e.get("reused_by", [])} - {None}),
+    }
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

@@ -1,0 +1,45 @@
+"""The ledger pays once per address + source, however often a step is re-run."""
+
+from bedbuggin import ledger
+
+
+def test_buy_once_then_reuse(tmp_path):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        return {"rent": 2850}
+
+    first, p1 = ledger.buy("1 Main St, SF", "rent_estimate", fetch, list_price=0.20, label="rent")
+    again, p2 = ledger.buy("1 Main St, SF", "rent_estimate", fetch, list_price=0.20, label="rent")
+
+    assert first == again == {"rent": 2850}
+    assert len(calls) == 1  # the paid call happened once
+    assert p1["cost"] == 0.20 and p2["reused"] == 1
+    r = ledger.receipt("1 Main St, SF")
+    assert r["total_paid"] == 0.20
+    assert r["times_a_restart_would_have_paid_again"] == 1
+    assert r["saved_by_not_paying_twice"] == 0.20
+
+
+def test_crash_mid_purchase_is_flagged(tmp_path, monkeypatch):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+
+    def dies():
+        raise SystemExit  # the process dies while the paid call is in flight
+
+    try:
+        ledger.buy("2 Main St, SF", "rent_estimate", dies, list_price=0.20)
+    except SystemExit:
+        pass
+    monkeypatch.setattr(ledger, "BOOT", "newproc1")  # the restarted process
+    _, p = ledger.buy("2 Main St, SF", "rent_estimate", lambda: {"rent": 1}, list_price=0.20)
+    assert p["possible_double_charge"] is True
+    assert ledger.receipt("2 Main St, SF")["lookups"][0]["possible_double_charge"] is True
+
+
+def test_simulated_data_costs_nothing(tmp_path):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    _, p = ledger.buy("3 Main St, SF", "property_record", lambda: {"found": True, "_simulated": True}, list_price=0.20)
+    assert p["cost"] == 0.0 and p["simulated"] is True
