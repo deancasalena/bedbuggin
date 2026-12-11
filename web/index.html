@@ -1,76 +1,13 @@
 <!doctype html>
-<!-- Placeholder page: it proves the API works. Replace it freely. -->
-<meta charset="utf-8">
-<title>bedbuggin</title>
-<style>
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
-  input { font: inherit; padding: .4rem; } button { font: inherit; padding: .4rem .9rem; }
-  pre { background: #f4f4f4; padding: .8rem; overflow: auto; white-space: pre-wrap; }
-  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-</style>
-<h1>Is this apartment a rip-off?</h1>
-<div class="row">
-  <input id="address" size="44" value="640 Eddy St, San Francisco, CA 94109">
-  $<input id="rent" size="6" value="2300">
-  beds <input id="beds" size="2" value="0"> baths <input id="baths" size="2" value="1">
-  <label><input type="checkbox" id="crash"> kill it mid-run</label>
-  <button id="go">Check</button>
-</div>
-<h3>Status</h3><pre id="status">idle</pre>
-<h3>Run (Diagrid)</h3><pre id="run"></pre>
-<h3>Answer (agent on Nasiko)</h3><pre id="answer"></pre>
-<h3>Case file, verdict, receipt, graph (Relate + ledger)</h3><pre id="case"></pre>
-<h3>Trace (Nasiko)</h3><pre id="trace"></pre>
-<script>
-const $ = id => document.getElementById(id);
-// SAMPLE MODE: the public site (bedbuggin.com) is static, with no server behind it.
-// If /api/health doesn't answer, replay the real responses saved in samples/.
-// On a laptop the page and the API share an origin (uv run web). On bedbuggin.com the API is the
-// Fly.io backend, which wants a passphrase: POST /api/login -> token -> Authorization header.
-const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://api.bedbuggin.com";
-let token = sessionStorage.getItem("bedbuggin_token") || "";
-const api = async (path, opts = {}) => {
-  const go = () => fetch(API_BASE + path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
-  let r = await go();
-  if (r.status === 401) {
-    const passphrase = prompt("Passphrase for the live demo:");
-    if (!passphrase) return r;
-    const l = await fetch(API_BASE + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passphrase }) });
-    if (!l.ok) { alert("Wrong passphrase"); return r; }
-    token = (await l.json()).token; sessionStorage.setItem("bedbuggin_token", token);
-    r = await go();
-  }
-  return r;
-};
-let live = false;
-fetch(API_BASE + "/api/health").then(r => { live = r.ok && (r.headers.get("content-type") || "").includes("json"); }).catch(() => {})
-  .finally(() => { if (!live) $("status").textContent = "sample mode: replaying a real recorded run (the live demo runs locally)"; });
-const sample = async name => (await fetch("samples/" + name)).json();
-const show = (id, v) => $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2);
-$("go").onclick = async () => {
-  if (!live) {  // replay: mid-crash, then recovered
-    const mid = await sample("job-restarting.json"), done = await sample("job-done-recovered.json");
-    const steps = j => j.run.steps.map(s => `#${s.n} ${s.agent} ${s.kind} ${s.tool || ""} ${s.seconds ?? "…"}s ${s.state}`).join("\n");
-    show("status", mid.status + " (sample)"); show("run", steps(mid));
-    await new Promise(ok => setTimeout(ok, 2500));
-    show("status", "done (recovered after a restart, sample)"); show("run", steps(done)); show("answer", done.answer);
-    show("case", await sample("case.json")); show("trace", await sample("trace.json"));
-    return;
-  }
-  const body = { address: $("address").value, asking_rent: +$("rent").value, bedrooms: $("beds").value,
-                 bathrooms: $("baths").value, crash: $("crash").checked };
-  const r = await api("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  let job = await r.json();
-  if (!r.ok) return show("status", job);
-  while (true) {
-    job = await (await api("/api/job/" + job.id)).json();
-    show("status", job.status + (job.recovered ? " (recovered after a restart)" : ""));
-    if (job.run) show("run", job.run.steps.map(s => `#${s.n} ${s.kind} ${s.tool || ""} ${s.seconds ?? "…"}s ${s.state}`).join("\n"));
-    if (job.answer) show("answer", job.answer);
-    if (job.status === "done" || job.status === "failed") break;
-    await new Promise(ok => setTimeout(ok, 2000));
-  }
-  show("case", await (await api(`/api/case?address=${encodeURIComponent(body.address)}&asking_rent=${body.asking_rent}`)).json());
-  if (job.session) show("trace", await (await api("/api/trace?session=" + job.session)).json());
-};
-</script>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bedbuggin: is this apartment a rip-off?</title>
+    <script type="module" crossorigin src="./assets/index-K8wjDP-_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BYmUTszP.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
