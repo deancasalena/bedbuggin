@@ -38,7 +38,8 @@ function liveApi(base) {
       return j;
     },
     job: id => get("/api/job/" + encodeURIComponent(id)),
-    caseFile: (address, rent) => get(`/api/case?address=${encodeURIComponent(address)}&asking_rent=${encodeURIComponent(rent)}`),
+    // `workflow` scopes the receipt and the savings to that one run.
+    caseFile: (address, rent, workflow) => get(`/api/case?address=${encodeURIComponent(address)}&asking_rent=${encodeURIComponent(rent)}${workflow ? "&workflow=" + encodeURIComponent(workflow) : ""}`),
     trace: session => get("/api/trace?session=" + encodeURIComponent(session)),
   };
 }

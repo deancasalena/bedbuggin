@@ -100,7 +100,7 @@ export default function App() {
       let c = null;
       for (let i = 0; i < 4 && !off && !(c && c.found); i++) {
         if (i) await sleep(2000);
-        c = await conn.api.caseFile(body.address, body.asking_rent).catch(e => { if (e.code === "login") setSignedIn(false); return null; });
+        c = await conn.api.caseFile(body.address, body.asking_rent, job.workflow_id).catch(e => { if (e.code === "login") setSignedIn(false); return null; });
       }
       if (off) return;
       setData({ caseFile: c, trace: null });
@@ -203,7 +203,7 @@ export default function App() {
                     <span>Passphrase for the live demo</span>
                     <input type="password" value={pass} onChange={e => setPass(e.target.value)} autoComplete="off" />
                   </label>
-                  <small>A live check spends real lookups, so it needs the passphrase. Without it you can <a href="?mock">watch a recorded run</a>.</small>
+                  <small>A live check spends real lookups, so it needs the passphrase.</small>
                 </div>
               )}
               {error && <p className="form-error" role="alert">{error}</p>}
