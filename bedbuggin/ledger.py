@@ -13,7 +13,9 @@ store of the project the agent is connected to. Without a Diagrid connection
 What it can't fix: a crash in the instant between the paid API answering and
 the ledger write. `buy()` records an "in flight" marker before the call, so
 when that happens the receipt flags the lookup as a possible double charge
-instead of hiding it.
+instead of hiding it. Two cases are never flagged, because nothing can have
+been charged: a free lookup, and a call that failed before it reached the
+provider (NEVER_SENT), whose marker is taken back.
 """
 
 import json
@@ -35,6 +37,10 @@ log = logging.getLogger("bedbuggin.ledger")
 BOOT = uuid.uuid4().hex[:8]
 
 _lock = threading.RLock()
+
+# The request never reached the provider, so it cannot have been charged.
+# (A read timeout is NOT here: the provider may have done the work.)
+NEVER_SENT = (httpx.ConnectError, httpx.ConnectTimeout)
 
 
 def address_key(address: str) -> str:
@@ -191,7 +197,8 @@ def buy(
             else:
                 # In flight. If an earlier process left this marker, it died
                 # mid-purchase and we can't know whether it was charged.
-                orphan = bool(e and e.get("state") == "buying" and e.get("boot") != BOOT)
+                # A free lookup can't be charged twice, so it is never flagged.
+                orphan = bool(list_price > 0 and e and e.get("state") == "buying" and e.get("boot") != BOOT)
                 doc["entries"][source] = {
                     "source": source, "label": label, "state": "buying", "boot": BOOT,
                     "started_at": _now(), "possible_double_charge": orphan or bool(e and e.get("possible_double_charge")),
@@ -202,7 +209,18 @@ def buy(
             log.warning("LEDGER: %s for %r already bought by process %s; reused, nothing paid", source, address, seen.get("boot"))
             return seen["result"], _public(seen)
 
-        result = fetch()
+        try:
+            result = fetch()
+        except NEVER_SENT:
+            # Nothing was sent, so nothing is in flight: take the marker back,
+            # or a later process would read it as a crash mid-purchase.
+            def undo(doc: dict[str, Any]) -> None:
+                e = doc["entries"].get(source)
+                if e and e.get("state") == "buying" and e.get("boot") == BOOT and not e.get("possible_double_charge"):
+                    del doc["entries"][source]
+
+            _update(address, undo)
+            raise
         cost = result.pop("_cost", None)
         simulated = bool(result.pop("_simulated", False))
         record: dict[str, Any] = {}

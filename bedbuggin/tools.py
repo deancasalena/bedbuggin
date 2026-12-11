@@ -21,6 +21,7 @@ import json
 import logging
 from typing import Any, Optional
 
+import httpx
 from crewai.tools import tool
 
 from . import graph, ledger, sources
@@ -41,6 +42,8 @@ def _lookup(address: str, source: str, label: str, list_price: float, fetch: Any
         graph.ingest(address, {**purchase, "result": result})
     except sources.SourceError as e:
         return _json({"error": str(e), "source": source})
+    except httpx.HTTPError as e:  # couldn't reach the source, or it timed out
+        return _json({"error": f"could not reach the source ({type(e).__name__}: {e})"[:300], "source": source})
     return _json({
         **result,
         "purchase": {

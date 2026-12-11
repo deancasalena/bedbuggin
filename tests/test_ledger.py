@@ -43,3 +43,36 @@ def test_simulated_data_costs_nothing(tmp_path):
     ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
     _, p = ledger.buy("3 Main St, SF", "property_record", lambda: {"found": True, "_simulated": True}, list_price=0.20)
     assert p["cost"] == 0.0 and p["simulated"] is True
+
+
+def test_free_lookup_is_never_flagged(tmp_path, monkeypatch):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+
+    def dies():
+        raise SystemExit
+
+    try:
+        ledger.buy("4 Main St, SF", "bedbug_reports", dies, list_price=0.0)
+    except SystemExit:
+        pass
+    monkeypatch.setattr(ledger, "BOOT", "newproc2")
+    _, p = ledger.buy("4 Main St, SF", "bedbug_reports", lambda: {"searched": True}, list_price=0.0)
+    assert p["possible_double_charge"] is False  # nothing to charge twice
+
+
+def test_call_that_never_connected_leaves_no_marker(tmp_path, monkeypatch):
+    import httpx
+    import pytest
+
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+
+    def unreachable():
+        raise httpx.ConnectError("certificate verify failed")
+
+    with pytest.raises(httpx.ConnectError):
+        ledger.buy("5 Main St, SF", "rent_estimate", unreachable, list_price=0.20)
+    assert "rent_estimate" not in ledger.load("5 Main St, SF")["entries"]  # the marker was taken back
+
+    monkeypatch.setattr(ledger, "BOOT", "newproc3")  # a later process is not misled
+    _, p = ledger.buy("5 Main St, SF", "rent_estimate", lambda: {"rent": 1}, list_price=0.20)
+    assert p["possible_double_charge"] is False
