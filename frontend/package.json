@@ -1,0 +1,20 @@
+{
+  "name": "bedbuggin-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "rm -rf ../web/assets; vite build"
+  },
+  "dependencies": {
+    "@fontsource/old-standard-tt": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

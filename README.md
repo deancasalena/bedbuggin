@@ -156,8 +156,11 @@ uv run web          # http://localhost:8787  (serves web/index.html and /api/*)
 Needs: `diagrid login` and `nasiko auth login` done on this machine, and the agent deployed on
 Nasiko. It does **not** need the model key or the data-source keys.
 
-**Who owns what.** The page is everything under `web/`; change it freely (`web/index.html` is a
-bare placeholder that exercises every endpoint). Don't change `bedbuggin/web.py`'s response shapes
+**Who owns what.** The page's source is the React app in `frontend/` (Vite). `web/index.html` and
+`web/assets/` are its build output, committed so `uv run web` needs no Node: edit `frontend/src`,
+then run `npm --prefix frontend install` once and `npm --prefix frontend run build`. For hot reload,
+`npm --prefix frontend run dev` serves it on port 5173 and proxies `/api` to the server on 8787.
+With no server answering (or with `?mock` in the URL) the page replays `web/samples/` instead. Don't change `bedbuggin/web.py`'s response shapes
 without updating this section. A dev server on another localhost port (Vite etc.) may call the API:
 CORS allows any `http://localhost:*` origin.
 

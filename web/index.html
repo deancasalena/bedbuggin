@@ -1,44 +1,13 @@
 <!doctype html>
-<!-- Placeholder page: it proves the API works. Replace it freely. -->
-<meta charset="utf-8">
-<title>bedbuggin</title>
-<style>
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
-  input { font: inherit; padding: .4rem; } button { font: inherit; padding: .4rem .9rem; }
-  pre { background: #f4f4f4; padding: .8rem; overflow: auto; white-space: pre-wrap; }
-  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-</style>
-<h1>Is this apartment a rip-off?</h1>
-<div class="row">
-  <input id="address" size="44" value="640 Eddy St, San Francisco, CA 94109">
-  $<input id="rent" size="6" value="2300">
-  beds <input id="beds" size="2" value="0"> baths <input id="baths" size="2" value="1">
-  <label><input type="checkbox" id="crash"> kill it mid-run</label>
-  <button id="go">Check</button>
-</div>
-<h3>Status</h3><pre id="status">idle</pre>
-<h3>Run (Diagrid)</h3><pre id="run"></pre>
-<h3>Answer (agent on Nasiko)</h3><pre id="answer"></pre>
-<h3>Case file, verdict, receipt, graph (Relate + ledger)</h3><pre id="case"></pre>
-<h3>Trace (Nasiko)</h3><pre id="trace"></pre>
-<script>
-const $ = id => document.getElementById(id);
-const show = (id, v) => $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2);
-$("go").onclick = async () => {
-  const body = { address: $("address").value, asking_rent: +$("rent").value, bedrooms: $("beds").value,
-                 bathrooms: $("baths").value, crash: $("crash").checked };
-  const r = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  let job = await r.json();
-  if (!r.ok) return show("status", job);
-  while (true) {
-    job = await (await fetch("/api/job/" + job.id)).json();
-    show("status", job.status + (job.recovered ? " (recovered after a restart)" : ""));
-    if (job.run) show("run", job.run.steps.map(s => `#${s.n} ${s.kind} ${s.tool || ""} ${s.seconds ?? "…"}s ${s.state}`).join("\n"));
-    if (job.answer) show("answer", job.answer);
-    if (job.status === "done" || job.status === "failed") break;
-    await new Promise(ok => setTimeout(ok, 2000));
-  }
-  show("case", await (await fetch(`/api/case?address=${encodeURIComponent(body.address)}&asking_rent=${body.asking_rent}`)).json());
-  if (job.session) show("trace", await (await fetch("/api/trace?session=" + job.session)).json());
-};
-</script>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bedbuggin: is this apartment a rip-off?</title>
+    <script type="module" crossorigin src="./assets/index-beH7CEVQ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-N7-Un2lu.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
