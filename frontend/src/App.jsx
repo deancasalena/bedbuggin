@@ -215,17 +215,15 @@ export default function App() {
 
           <figure className="stage">
             <Scene job={job} crashN={crashN} onSettled={() => setSettled(true)} />
-            <figcaption>
-              {!job ? (
-                <p className="idle">Three agents, one small bug each. Every errand is a lookup: out to the source, and back with what it found.</p>
-              ) : (
+            {job && (
+              <figcaption>
                 <div className={`status ${job.status}`} aria-live="polite">
                   <span className="pulse" />
                   <div><strong>{title}</strong><span>{sub}</span></div>
                   <Elapsed job={job} />
                 </div>
-              )}
-            </figcaption>
+              </figcaption>
+            )}
           </figure>
         </section>
 
