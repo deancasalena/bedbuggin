@@ -238,7 +238,7 @@ def receipt(address: str) -> dict[str, Any]:
         }
         for e in sorted(entries, key=lambda e: e.get("bought_at", ""))
     ]
-    saved = sum(e.get("list_price", 0.0) * e.get("reused", 0) for e in entries)
+    saved = sum(e.get("cost", 0.0) * e.get("reused", 0) for e in entries)  # simulated data saves nothing
     return {
         "lookups": lines,
         "total_paid": round(sum(l["paid"] for l in lines), 4),

@@ -11,7 +11,7 @@ from bedbuggin.server import GraphAgentExecutor, load_card
 from .conftest import workflow_state
 
 CALL = ServerCallContext()
-INSTANCE = "sre-ctx1-1234abcd"
+INSTANCE = "bb-ctx1-1234abcd"
 
 
 class IdleExecutor(AgentExecutor):
@@ -114,7 +114,7 @@ class FakeAgent:
 
     @staticmethod
     def new_instance_id(session_id, traceparent):
-        return f"sre-{session_id}-cafebabe"
+        return f"bb-{session_id}-cafebabe"
 
     async def ask(self, prompt, session_id, traceparent=None, instance_id=None, context=None):
         self.asked.append((prompt, session_id, instance_id, context))
@@ -132,8 +132,8 @@ async def test_workflow_instance_id_round_trips_through_the_in_memory_task_store
     result = await handler.on_message_send(SendMessageRequest(message=msg), CALL)
 
     stored = await handler.task_store.get(result.id, CALL)
-    assert workflow_of(stored) == "sre-ctx9-cafebabe"
-    assert fake.asked == [("Who owns checkout-api?", "ctx9", "sre-ctx9-cafebabe", "Current date and time: 2026-12-09")]
+    assert workflow_of(stored) == "bb-ctx9-cafebabe"
+    assert fake.asked == [("Who owns checkout-api?", "ctx9", "bb-ctx9-cafebabe", "Current date and time: 2026-12-09")]
     assert stored.status.state == TaskState.TASK_STATE_COMPLETED
 
 

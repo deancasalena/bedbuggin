@@ -219,9 +219,9 @@ def graph_self_check() -> None:
     ctx = f"uid={os.getuid()} cwd={os.getcwd()}"
     try:
         n = db.read("MATCH (n) RETURN count(n) AS nodes")[0]["nodes"]
-        log.info("[graph] OK %s nodes=%s (%s)", db.GRAPH_PATH, n, ctx)
+        log.info("[graph] OK %s nodes=%s (%s)", db.graph_path(), n, ctx)
     except Exception as e:
-        log.error("[graph] FAILED to open %s (%s): %s", db.GRAPH_PATH, ctx, e)
+        log.error("[graph] FAILED to open %s (%s): %s", db.graph_path(), ctx, e)
 
 
 def build_app() -> Starlette:

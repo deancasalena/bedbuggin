@@ -35,12 +35,12 @@ def workflow_id(session_id: str, traceparent: str | None) -> str:
     """A fresh workflow instance id for one turn, carrying the traceparent if any."""
     m = _TRACEPARENT.match((traceparent or "").strip().lower())
     tp = f"-t{m[1]}s{m[2]}f{m[3]}" if m else ""
-    return f"sre-{session_key(session_id)}{tp}-{uuid.uuid4().hex[:8]}"
+    return f"bb-{session_key(session_id)}{tp}-{uuid.uuid4().hex[:8]}"
 
 
 def session_from_workflow_id(instance_id: str) -> str | None:
     """Inverse of workflow_id() for the session part."""
-    m = re.match(r"^sre-([A-Za-z0-9_.]+?)(?:-t[0-9a-f]{32}s[0-9a-f]{16}f[0-9a-f]{2})?-[0-9a-f]{8}$", instance_id or "")
+    m = re.match(r"^bb-([A-Za-z0-9_.]+?)(?:-t[0-9a-f]{32}s[0-9a-f]{16}f[0-9a-f]{2})?-[0-9a-f]{8}$", instance_id or "")
     return m[1] if m else None
 
 
