@@ -50,6 +50,10 @@ input::placeholder { color: var(--soft); opacity: .7; }
 .go:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--paper), 2px 2px 0 1px var(--ink); }
 .go:disabled { background: var(--paper); color: var(--soft); cursor: default; }
 .form-error { color: var(--red); margin: 0; font-weight: 700; }
+.signin { display: grid; gap: 6px; border-top: 1px solid var(--hair); padding-top: 16px; }
+.signin small { font-style: italic; color: var(--soft); font-size: 14.5px; }
+input[type=password] { font: 20px var(--serif); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 4px 0 6px; width: 100%; border-radius: 0; }
+input[type=password]:focus { outline: 0; border-bottom-width: 2px; padding-bottom: 5px; }
 
 /* the stage */
 .stage { margin: 0; min-width: 0; }

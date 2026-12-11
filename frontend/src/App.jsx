@@ -43,6 +43,8 @@ export default function App() {
   const [error, setError] = useState("");
   const [settled, setSettled] = useState(false);
   const [data, setData] = useState(null);
+  const [pass, setPass] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
   const crash = useRef({ id: null, n: null });
   const resultsRef = useRef(null), heroRef = useRef(null);
 
@@ -58,6 +60,7 @@ export default function App() {
       if (off) return;
       setConn(c);
       if (!c.live) return;
+      setSignedIn(!c.loginRequired || c.api.signedIn());
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* nothing saved */ }
       if (!saved?.id) return;
@@ -78,7 +81,7 @@ export default function App() {
       while (!off) {
         await sleep(conn.live ? 2000 : 400);
         if (off) return;
-        const j = await conn.api.job(job.id).catch(() => null);
+        const j = await conn.api.job(job.id).catch(e => { if (e.code === "login") setSignedIn(false); return null; });
         if (off || !j || j.error) continue;
         setJob(j);
         if (isOver(j)) return setBusy(false);
@@ -97,7 +100,7 @@ export default function App() {
       let c = null;
       for (let i = 0; i < 4 && !off && !(c && c.found); i++) {
         if (i) await sleep(2000);
-        c = await conn.api.caseFile(body.address, body.asking_rent).catch(() => null);
+        c = await conn.api.caseFile(body.address, body.asking_rent).catch(e => { if (e.code === "login") setSignedIn(false); return null; });
       }
       if (off) return;
       setData({ caseFile: c, trace: null });
@@ -117,7 +120,13 @@ export default function App() {
 
   async function submit(ev) {
     ev.preventDefault();
-    if (busy || !conn) return;
+    if (!conn) return;
+    if (busy) {  // a run is going: the only thing to do here is sign in again if the token expired
+      if (!(conn.loginRequired && !signedIn)) return;
+      if (!pass.trim()) return setError("Enter the passphrase to keep watching this check.");
+      try { await conn.api.login(pass.trim()); setSignedIn(true); setPass(""); setError(""); } catch (e) { setError(e.message); }
+      return;
+    }
     // Bedrooms and bathrooms are optional: left blank, the agents work from the address alone.
     const num = v => (String(v).trim() === "" ? null : +v);
     const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: form.crash };
@@ -125,15 +134,19 @@ export default function App() {
     if (!(b.asking_rent > 0)) return setError("Enter the asking rent in dollars a month.");
     if (b.bedrooms != null && !(b.bedrooms >= 0 && b.bedrooms <= 20)) return setError("Bedrooms should be a number from 0 (a studio) to 20.");
     if (b.bathrooms != null && !(b.bathrooms > 0 && b.bathrooms <= 20)) return setError("Bathrooms should be a number above 0, such as 1 or 2.5.");
+    const mustSignIn = conn.loginRequired && !signedIn;
+    if (mustSignIn && !pass.trim()) return setError("Enter the passphrase to run a live check.");
     setError("");
     setBusy(true);
     try {
+      if (mustSignIn) { await conn.api.login(pass.trim()); setSignedIn(true); setPass(""); }
       const j = await conn.api.check(b);
       if (conn.live) localStorage.setItem(SAVED, JSON.stringify({ id: j.id, body: b }));
       begin(j, b);
       heroRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       setBusy(false);
+      if (e.code === "login") setSignedIn(false);
       setError(e.message || "Could not start the check.");
     }
   }
@@ -150,7 +163,7 @@ export default function App() {
           <span>San Francisco, Calif.</span>
           <span>Durable Agents Hack Day · December 11, 2026</span>
           <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
-            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
+            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko${conn.loginRequired && !signedIn ? " · passphrase needed" : ""}` : conn.up ? "Sample replay · ?mock" : "Sample data · server not connected"}
           </span>
         </div>
         <div className="mast-title">bedbuggin</div>
@@ -188,8 +201,19 @@ export default function App() {
                   <small>halves are fine: 1.5, 2.5</small>
                 </label>
               </div>
+              {conn?.loginRequired && !signedIn && (
+                <div className="signin">
+                  <label className="field">
+                    <span>Passphrase for the live demo</span>
+                    <input type="password" value={pass} onChange={e => setPass(e.target.value)} autoComplete="off" />
+                  </label>
+                  <small>A live check spends real lookups, so it needs the passphrase. Without it you can <a href="?mock">watch a recorded run</a>.</small>
+                </div>
+              )}
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button className="go" type="submit" disabled={busy || !conn}>{busy ? "Checking…" : "Check this apartment"}</button>
+              <button className="go" type="submit" disabled={!conn || (busy && !(conn.loginRequired && !signedIn))}>
+                {busy ? (conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…") : "Check this apartment"}
+              </button>
             </form>
           </div>
 

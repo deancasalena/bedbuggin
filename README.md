@@ -273,7 +273,8 @@ bedbuggin.com (GitHub Pages, static)  →  api.bedbuggin.com (Fly.io, bedbuggin/
    `error` text.
 6. If the API can't be reached at all, fall back to sample mode (`web/samples/`).
 
-`web/index.html` (the placeholder) does all six in about 25 lines; copy its `api()` helper.
+The page does all six in `frontend/src/api.js` (`liveApi` and `connect`); the passphrase field is in
+`frontend/src/App.jsx`. The token is kept under the `bedbuggin_token` key.
 
 **Running it**
 

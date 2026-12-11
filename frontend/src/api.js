@@ -8,11 +8,31 @@ import { dollars } from "./util";
 const params = new URLSearchParams(location.search);
 const SPEED = Math.max(0.25, +params.get("speed") || 1);
 
+// The public backend (api.bedbuggin.com) sits behind one shared passphrase: POST /api/login
+// trades it for a token that goes on every other call. On a laptop there is no passphrase.
+const TOKEN = "bedbuggin_token";
 function liveApi(base) {
-  const get = async path => (await fetch(base + path, { cache: "no-store" })).json();
+  let token = sessionStorage.getItem(TOKEN) || "";
+  const call = async (path, opts = {}) => {
+    const r = await fetch(base + path, { cache: "no-store", ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
+    if (r.status === 401) {  // no token, or it expired
+      token = "";
+      sessionStorage.removeItem(TOKEN);
+      throw Object.assign(new Error("Enter the passphrase to run a live check."), { code: "login" });
+    }
+    return r;
+  };
+  const get = async path => (await call(path)).json();
   return {
+    signedIn: () => !!token,
+    async login(passphrase) {
+      const r = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passphrase }) });
+      if (!r.ok) throw new Error(r.status === 401 ? "That passphrase is not right." : `The server answered ${r.status}`);
+      token = (await r.json()).token || "";
+      if (token) sessionStorage.setItem(TOKEN, token);
+    },
     async check(body) {
-      const r = await fetch(base + "/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const r = await call("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `The server answered ${r.status}`);
       return j;
@@ -77,10 +97,15 @@ function sampleApi() {
 export const SAMPLE = { address: sampleCase.listing?.address, rent: sampleCase.listing?.asking_rent };
 
 export async function connect() {
-  const base = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(params.get("api") || "") ? params.get("api") : "";
+  // On a laptop the page and the API share an origin (uv run web). Anywhere else, the API is the public backend.
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const asked = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(params.get("api") || "") ? params.get("api") : null;
+  const base = asked ?? (local ? "" : "https://api.bedbuggin.com");
   let health = null;
-  try { health = await (await fetch(base + "/api/health", { cache: "no-store" })).json(); } catch { health = null; }
+  try {
+    const r = await fetch(base + "/api/health", { cache: "no-store" });
+    health = r.ok && (r.headers.get("content-type") || "").includes("json") ? await r.json() : null;
+  } catch { health = null; }
   const up = !!(health && health.ok), live = up && !params.has("mock");
-  const api = live ? liveApi(base) : sampleApi();
-  return { live, up, agent: live ? health.nasiko_agent : null, api };
+  return { live, up, loginRequired: live && !!health.login_required, agent: live ? health.nasiko_agent : null, api: live ? liveApi(base) : sampleApi() };
 }
