@@ -39,6 +39,7 @@ NASIKO_AGENT = os.environ.get("WEB_NASIKO_AGENT", "bedbuggin")
 DIAGRID_AGENT = os.environ.get("WEB_DIAGRID_AGENT", "bedbuggin")
 DIAGRID_PROJECT = os.environ.get("WEB_DIAGRID_PROJECT", "default")
 PORT = int(os.environ.get("WEB_PORT", "8787"))
+CASE_WORKFLOW = "bedbuggin.case.workflow"  # the turn; its agents are child workflows (durable.py)
 WEB_DIR = Path(os.environ.get("WEB_DIR", "web")).resolve()
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -100,22 +101,27 @@ def find_workflow(started: float) -> str | None:
     if code != 0:
         return None
     try:
-        rows = [r for r in json.loads(out) if r.get("appId") == DIAGRID_AGENT and _parse_time(r["startAt"]) >= started - 5]
+        rows = [r for r in json.loads(out) if r.get("appId") == DIAGRID_AGENT and r.get("name") == CASE_WORKFLOW
+                and _parse_time(r["startAt"]) >= started - 5]
     except (ValueError, KeyError):
         return None
     rows.sort(key=lambda r: r["startAt"])
     return rows[0]["workflowId"] if rows else None
 
 
-def workflow_steps(workflow_id: str) -> dict[str, Any]:
-    """The run as Diagrid recorded it: one row per model call or tool call."""
-    code, out = _run(["diagrid", "workflow", "get", workflow_id, "--project", DIAGRID_PROJECT, "-a", DIAGRID_AGENT, "-o", "json"], 30, stdout_only=True)
+def _history(workflow_id: str) -> dict[str, Any] | None:
+    code, out = _run(["diagrid", "workflow", "get", workflow_id, "--project", DIAGRID_PROJECT, "-a", DIAGRID_AGENT, "-o", "json"],
+                     30, stdout_only=True)
     if code != 0:
-        return {"status": "unknown", "steps": [], "error": out[-300:]}
+        return None
     try:
-        d = json.loads(out)
+        return json.loads(out)
     except ValueError:
-        return {"status": "unknown", "steps": []}
+        return None
+
+
+def _agent_steps(d: dict[str, Any]) -> list[dict[str, Any]]:
+    """One agent's run as Diagrid recorded it: a row per model call or tool call."""
     steps: dict[str, dict[str, Any]] = {}
     for e in sorted(d.get("history", []), key=lambda e: e["date"]):
         m, kind = e.get("metadata", {}), e.get("eventType")
@@ -127,19 +133,44 @@ def workflow_steps(workflow_id: str) -> dict[str, Any]:
             except ValueError:
                 pass
             steps[sid] = {
-                "n": int(sid), "kind": "tool" if m.get("name") == "execute_tool_activity" else "model",
-                "tool": tool, "started": e["date"][:19] + "Z", "finished": None, "seconds": None, "state": "running",
+                "kind": "tool" if m.get("name") == "execute_tool_activity" else "model", "tool": tool,
+                "started": e["date"][:19] + "Z", "finished": None, "seconds": None, "state": "running", "_n": int(sid),
             }
         elif kind in ("TaskCompleted", "TaskFailed") and sid in steps:
             s = steps[sid]
             s["finished"] = e["date"][:19] + "Z"
             s["seconds"] = round(_parse_time(e["date"]) - _parse_time(s["started"]), 1)
             s["state"] = "done" if kind == "TaskCompleted" else "failed"
-    ex = d.get("execution", {})
-    return {
-        "workflow_id": workflow_id, "status": ex.get("status"), "started": ex.get("startAt"), "finished": ex.get("endAt"),
-        "steps": sorted(steps.values(), key=lambda s: s["n"]),
-    }
+    return sorted(steps.values(), key=lambda s: s["_n"])
+
+
+def workflow_steps(workflow_id: str) -> dict[str, Any]:
+    """The whole turn as Diagrid recorded it. The turn is a parent workflow; each
+    of the three agents is a child workflow with its own history. Steps come
+    back in order, each tagged with the agent that ran it."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from . import trace
+    from .agent import ORDER, TEAM
+
+    ids = [workflow_id, *(trace.child_id(workflow_id, n) for n in range(1, len(ORDER) + 1))]
+    with ThreadPoolExecutor(max_workers=len(ids)) as pool:
+        parent, *children = pool.map(_history, ids)
+    if parent is None:
+        return {"workflow_id": workflow_id, "status": "unknown", "agents": [], "steps": []}
+    steps: list[dict[str, Any]] = []
+    agents = []
+    for key, cid, d in zip(ORDER, ids[1:], children):
+        ex = (d or {}).get("execution", {})
+        mine = _agent_steps(d) if d else []
+        agents.append({"key": key, "name": TEAM[key]["name"], "workflow_id": cid,
+                       "status": ex.get("status") or "waiting", "steps": len(mine)})
+        for st in mine:
+            st.pop("_n", None)
+            steps.append({"n": len(steps) + 1, "agent": TEAM[key]["name"], **st})
+    ex = parent.get("execution", {})
+    return {"workflow_id": workflow_id, "status": ex.get("status"), "started": ex.get("startAt"),
+            "finished": ex.get("endAt"), "agents": agents, "steps": steps}
 
 
 # ------------------------------------------------------------------ Nasiko

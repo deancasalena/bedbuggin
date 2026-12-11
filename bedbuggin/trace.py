@@ -35,7 +35,20 @@ def workflow_id(session_id: str, traceparent: str | None) -> str:
     """A fresh workflow instance id for one turn, carrying the traceparent if any."""
     m = _TRACEPARENT.match((traceparent or "").strip().lower())
     tp = f"-t{m[1]}s{m[2]}f{m[3]}" if m else ""
-    return f"bb-{session_key(session_id)}{tp}-{uuid.uuid4().hex[:8]}"
+    # The id ends in "00": the team's agents run as child workflows whose ids end
+    # in "01", "02", "03" (child_id), so each carries the same traceparent and
+    # the turn's id can be worked out from any of them (parent_id).
+    return f"bb-{session_key(session_id)}{tp}-{uuid.uuid4().hex[:6]}00"
+
+
+def child_id(turn_id: str, n: int) -> str:
+    """The workflow id of the turn's n-th agent (1-based)."""
+    return f"{turn_id[:-2]}{n:02x}"
+
+
+def parent_id(instance_id: str) -> str:
+    """The turn's workflow id, given it or one of its agents' ids."""
+    return f"{instance_id[:-2]}00" if instance_id else instance_id
 
 
 def session_from_workflow_id(instance_id: str) -> str | None:
