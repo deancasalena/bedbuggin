@@ -124,8 +124,14 @@ def execute_tool_maybe_crash(ctx: Any, input_data: dict[str, Any]) -> dict[str, 
     _note_resumed(ctx.workflow_id, "execute_tool_activity")
     tp = trace.traceparent_from_workflow_id(ctx.workflow_id)
     tool = input_data.get("tool_call", {}).get("name") if isinstance(input_data, dict) else None
-    with telemetry.tool_span(tp, tool, **{"workflow.id": ctx.workflow_id}):
-        result = crewai_workflow.execute_tool_activity(ctx, input_data)
+    from . import ledger as _ledger
+
+    _ledger.set_run(trace.parent_id(ctx.workflow_id))  # purchases and reuses are tagged with their run
+    try:
+        with telemetry.tool_span(tp, tool, **{"workflow.id": ctx.workflow_id}):
+            result = crewai_workflow.execute_tool_activity(ctx, input_data)
+    finally:
+        _ledger.set_run(None)
     if CRASH_DEMO and ctx.workflow_id in _started_here and tool == CRASH_AFTER_TOOL:
         log.warning("CRASH_DEMO: killing the process after %s did its work, before the step was recorded (workflow=%s)",
                     tool, ctx.workflow_id)

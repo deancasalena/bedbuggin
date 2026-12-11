@@ -89,3 +89,24 @@ def test_crash_is_on_the_receipt(tmp_path, monkeypatch):
     assert r["crashes_survived"][0]["process_that_died"] == died
     assert r["crashes_survived"][0]["died_after_step"] == "rent_estimate"
     assert r["total_paid"] == 0.20 and set(r["processes_involved"]) == {died, "newproc4"}
+
+
+def test_receipt_for_one_run_only(tmp_path, monkeypatch):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    a = "7 Main St, SF"
+    ledger.set_run("bb-s-aaaaaa00")  # an earlier check of the address
+    ledger.buy(a, "property_record", lambda: {"found": True}, list_price=0.20)
+    ledger.set_run("bb-s-bbbbbb00")  # the run in question
+    ledger.buy(a, "property_record", lambda: {"found": True}, list_price=0.20)  # already on file
+    ledger.buy(a, "rent_estimate", lambda: {"rent": 1}, list_price=0.20)  # bought now
+    ledger.note_crash(a, "rent_estimate", "bb-s-bbbbbb01", cause="test")
+    monkeypatch.setattr(ledger, "BOOT", "newproc5")
+    ledger.buy(a, "rent_estimate", lambda: {"rent": 2}, list_price=0.20)  # the re-run step
+    ledger.set_run(None)
+
+    r = ledger.receipt(a, run="bb-s-bbbbbb00")
+    by = {l["source"]: l for l in r["lookups"]}
+    assert by["property_record"]["this_run"] == "on_file" and by["property_record"]["paid"] == 0.0
+    assert by["rent_estimate"]["this_run"] == "bought" and by["rent_estimate"]["rerun_reuses"] == 1
+    assert r["total_paid"] == 0.20 and r["saved_on_rerun"] == 0.20 and len(r["crashes_survived"]) == 1
+    assert ledger.receipt(a, run="bb-s-aaaaaa00")["crashes_survived"] == []  # the earlier run had no crash
