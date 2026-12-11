@@ -51,7 +51,9 @@ Your answer, in this order, short and plain:
   if there are none on record.
 - Owner and anything notable from the web search, with the page titles.
 - Receipt: each lookup and what was paid, the total, and whether anything was reused after
-  a restart instead of being bought again. Mention any possible double charge.
+  a restart instead of being bought again. Mention any possible double charge. If the receipt
+  lists crashes_survived, say so: which process died, after which step, and that this answer was
+  finished by a different process.
 - If any data was simulated (simulated_data true), say which, clearly.
 """.strip()
 

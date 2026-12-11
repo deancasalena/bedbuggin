@@ -244,9 +244,22 @@ def _public(e: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in e.items() if k != "result"}
 
 
+def note_crash(address: str, after_step: str, workflow_id: str = "", cause: str = "") -> None:
+    """Record that this process is about to die, so the crash is on the record
+    even when the dying container's last log lines never get shipped."""
+    def add(doc: dict[str, Any]) -> None:
+        doc.setdefault("crashes", []).append(
+            {"process": BOOT, "died_after_step": after_step, "at": _now(), "workflow": workflow_id, "cause": cause}
+        )
+
+    _update(address, add)
+
+
 def receipt(address: str) -> dict[str, Any]:
     """What was bought for this address, by which process, and what it cost."""
-    entries = [e for e in load(address)["entries"].values() if e.get("state") == "bought"]
+    doc = load(address)
+    entries = [e for e in doc["entries"].values() if e.get("state") == "bought"]
+    crashes = doc.get("crashes", [])
     lines = [
         {
             "source": e["source"], "what": e.get("label", ""), "paid": round(e.get("cost", 0.0), 4),
@@ -262,8 +275,14 @@ def receipt(address: str) -> dict[str, Any]:
         "total_paid": round(sum(l["paid"] for l in lines), 4),
         "times_a_restart_would_have_paid_again": sum(l["reused_after_restart"] for l in lines),
         "saved_by_not_paying_twice": round(saved, 4),
+        "crashes_survived": [
+            {"process_that_died": c.get("process"), "died_after_step": c.get("died_after_step"), "at": c.get("at"),
+             "cause": c.get("cause")}
+            for c in crashes
+        ],
         "this_process": BOOT,
-        "processes_involved": sorted({e.get("boot") for e in entries} | {b for e in entries for b in e.get("reused_by", [])} - {None}),
+        "processes_involved": sorted({e.get("boot") for e in entries} | {b for e in entries for b in e.get("reused_by", [])}
+                                     | {c.get("process") for c in crashes} - {None}),
     }
 
 

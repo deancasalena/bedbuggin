@@ -76,3 +76,16 @@ def test_call_that_never_connected_leaves_no_marker(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "BOOT", "newproc3")  # a later process is not misled
     _, p = ledger.buy("5 Main St, SF", "rent_estimate", lambda: {"rent": 1}, list_price=0.20)
     assert p["possible_double_charge"] is False
+
+
+def test_crash_is_on_the_receipt(tmp_path, monkeypatch):
+    ledger.use(ledger.FileStore(str(tmp_path / "ledger.json")))
+    ledger.buy("6 Main St, SF", "rent_estimate", lambda: {"rent": 1}, list_price=0.20)
+    died = ledger.BOOT
+    ledger.note_crash("6 Main St, SF", "rent_estimate", "wf-1", cause="test")
+    monkeypatch.setattr(ledger, "BOOT", "newproc4")
+    ledger.buy("6 Main St, SF", "rent_estimate", lambda: {"rent": 2}, list_price=0.20)  # the re-run step
+    r = ledger.receipt("6 Main St, SF")
+    assert r["crashes_survived"][0]["process_that_died"] == died
+    assert r["crashes_survived"][0]["died_after_step"] == "rent_estimate"
+    assert r["total_paid"] == 0.20 and set(r["processes_involved"]) == {died, "newproc4"}

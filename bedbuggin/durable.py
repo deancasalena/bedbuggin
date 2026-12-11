@@ -19,6 +19,7 @@ What we add on top of Diagrid's runner:
 import asyncio
 import logging
 import os
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -128,7 +129,17 @@ def execute_tool_maybe_crash(ctx: Any, input_data: dict[str, Any]) -> dict[str, 
     if CRASH_DEMO and ctx.workflow_id in _started_here and tool == CRASH_AFTER_TOOL:
         log.warning("CRASH_DEMO: killing the process after %s did its work, before the step was recorded (workflow=%s)",
                     tool, ctx.workflow_id)
+        try:  # put the crash on the durable record: a dying container's last log lines can be lost
+            from . import ledger
+
+            address = (input_data.get("tool_call", {}).get("args") or {}).get("address")
+            if address:
+                ledger.note_crash(address, tool, ctx.workflow_id,
+                                  cause="CRASH_DEMO: the agent killed its own process (os._exit) to simulate an out-of-memory kill")
+        except Exception as e:  # never let the bookkeeping stop the crash
+            log.warning("CRASH_DEMO: could not record the crash (%s)", e)
         logging.shutdown()
+        time.sleep(0.5)  # give the log shipper a moment to read the lines above
         os._exit(1)
     return result
 
