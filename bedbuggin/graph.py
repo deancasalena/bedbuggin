@@ -87,6 +87,14 @@ def ingest(address: str, e: dict[str, Any]) -> None:
                 {"lid": lid, "pid": pid, "c": c},
             )
     elif src == BEDBUGS:
+        # The totals live on the listing: only the first dozen complaints become nodes.
+        db.write(
+            """MATCH (l:Listing {id: $lid})
+               SET l.bedbugs_nearby = $total, l.bedbugs_same_building = $same, l.bedbugs_most_recent = $recent,
+                   l.bedbugs_radius_m = $radius""",
+            {"lid": lid, "total": r.get("total_nearby"), "same": r.get("same_building"),
+             "recent": r.get("most_recent"), "radius": r.get("radius_m")},
+        )
         for c in r.get("complaints") or []:
             db.write(
                 """MATCH (l:Listing {id: $lid}), (p:Purchase {id: $pid})
@@ -133,6 +141,8 @@ def case_file(address: str) -> dict[str, Any]:
                   l.sqft AS sqft, l.year_built AS year_built, l.property_type AS property_type,
                   l.units_in_building AS units_in_building, l.last_sale_date AS last_sale_date,
                   l.last_sale_price AS last_sale_price, l.owner_occupied AS owner_occupied,
+                  l.bedbugs_nearby AS bedbugs_nearby, l.bedbugs_same_building AS bedbugs_same_building,
+                  l.bedbugs_most_recent AS bedbugs_most_recent, l.bedbugs_radius_m AS bedbugs_radius_m,
                   e.rent AS estimate, e.low AS estimate_low, e.high AS estimate_high""",
         {"lid": lid},
     )
@@ -164,8 +174,11 @@ def case_file(address: str) -> dict[str, Any]:
     return {
         "listing": listing, "owners": owners, "comparables": comps,
         "bed_bug_complaints": {
-            "same_building": sum(1 for b in bugs if b["same_building"]), "nearby_total": len(bugs),
-            "most_recent": bugs[0]["date"] if bugs else None, "reports": bugs[:8],
+            "same_building": listing.pop("bedbugs_same_building", None) or sum(1 for b in bugs if b["same_building"]),
+            "nearby_total": listing.pop("bedbugs_nearby", None) or len(bugs),
+            "within_metres": listing.pop("bedbugs_radius_m", None),
+            "most_recent": listing.pop("bedbugs_most_recent", None) or (bugs[0]["date"] if bugs else None),
+            "reports_shown": bugs[:8],
         },
         "web": pages,
         "verdict": verdict(listing, comps, bugs),

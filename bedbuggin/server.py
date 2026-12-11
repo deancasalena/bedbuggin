@@ -125,7 +125,7 @@ class GraphAgentExecutor(AgentExecutor):
         instance_id = self.agent.new_instance_id(task.context_id, traceparent)
         await updater.update_status(
             TaskState.TASK_STATE_WORKING,
-            message=say("Searching the knowledge graph…"),
+            message=say("Checking the records…"),
             metadata={WORKFLOW_KEY: instance_id},
         )
         attrs = {"session.id": task.context_id, "workflow.id": instance_id}

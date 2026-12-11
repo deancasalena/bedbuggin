@@ -138,6 +138,16 @@ def secrets_main() -> None:
     values = diagrid_values(agent, opts.get("project") or "default")
     if "--crash-demo" in flags:
         values["CRASH_DEMO"] = "1"
+    # The data-source keys go along too, read from .env and never printed.
+    try:
+        from dotenv import dotenv_values
+
+        local = dotenv_values(".env")
+    except ImportError:
+        local = {}
+    for k in ("RENTCAST_API_KEY", "EXA_API_KEY"):
+        if local.get(k):
+            values[k] = local[k]
     for k, v in values.items():
         p = subprocess.run(["nasiko", "secrets", "set", "--agent", name, k, v], capture_output=True, text=True)
         if p.returncode != 0:
