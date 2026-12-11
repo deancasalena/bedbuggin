@@ -37,3 +37,17 @@ def test_passphrase_login_tokens(monkeypatch):
     assert not web.token_ok(token[:-1] + ("0" if token[-1] != "0" else "1"))  # tampered
     assert not web.token_ok("1." + token.split(".")[1])  # expired
     assert not web.token_ok("garbage")
+
+
+def test_savings_split_between_diagrid_and_the_ledger():
+    receipt = {"crashes_survived": [{"process_that_died": "p1", "died_after_step": "rent_estimate", "at": "t"}],
+               "lookups": [{"source": "property_record", "what": "record", "this_run": "bought", "paid": 0.2, "rerun_reuses": 0},
+                           {"source": "rent_estimate", "what": "estimate", "this_run": "bought", "paid": 0.2, "rerun_reuses": 1}]}
+    run = {"steps": [{"kind": "model", "tool": None}, {"kind": "tool", "tool": "property_record"}, {"kind": "model", "tool": None},
+                     {"kind": "tool", "tool": "rent_estimate"}, {"kind": "model", "tool": None}]}
+    s = web.savings(receipt, run)
+    assert s["kept_by_diagrid"]["steps_not_rerun"] == 3 and s["kept_by_diagrid"]["model_calls_not_repeated"] == 2
+    assert s["kept_by_diagrid"]["dollars"] == 0.2  # the property record, never bought again: Diagrid
+    assert s["rerun_step"]["paid_first_time"] == 0.2 and s["rerun_step"]["reused_from_ledger"]  # the ledger
+    assert s["restart_from_scratch_would_have_repeated"] == {"model_calls": 2, "dollars_of_lookups": 0.4}
+    assert web.savings({"crashes_survived": [], "lookups": []}, run) == {"crashed": False}

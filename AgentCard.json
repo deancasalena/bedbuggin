@@ -8,7 +8,7 @@
     "organization": "bedbuggin",
     "url": "https://bedbuggin.com"
   },
-  "version": "0.2.1",
+  "version": "0.2.2",
   "capabilities": {
     "streaming": true,
     "pushNotifications": false,

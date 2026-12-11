@@ -38,6 +38,19 @@ BOOT = uuid.uuid4().hex[:8]
 
 _lock = threading.RLock()
 
+# The run (one question = one parent workflow) the current thread is working
+# for. durable.py sets it around each tool call, so every purchase and reuse is
+# tagged with its run and a receipt can be drawn for one run alone.
+_run = threading.local()
+
+
+def set_run(run_id: str | None) -> None:
+    _run.id = run_id
+
+
+def current_run() -> str | None:
+    return getattr(_run, "id", None)
+
 # The request never reached the provider, so it cannot have been charged.
 # (A read timeout is NOT here: the provider may have done the work.)
 NEVER_SENT = (httpx.ConnectError, httpx.ConnectTimeout)
@@ -193,6 +206,7 @@ def buy(
             if e and e.get("state") == "bought":
                 e["reused"] = e.get("reused", 0) + 1
                 e.setdefault("reused_by", []).append(BOOT)
+                e.setdefault("reuses", []).append({"run": current_run(), "process": BOOT, "at": _now()})
                 seen.update(e)
             else:
                 # In flight. If an earlier process left this marker, it died
@@ -228,7 +242,7 @@ def buy(
         def done(doc: dict[str, Any]) -> None:
             prev = doc["entries"].get(source, {})
             record.update(
-                source=source, label=label, state="bought", boot=BOOT, bought_at=_now(),
+                source=source, label=label, state="bought", boot=BOOT, bought_at=_now(), run=current_run(),
                 list_price=list_price, cost=0.0 if simulated else (list_price if cost is None else cost),
                 simulated=simulated, reused=0, reused_by=[],
                 possible_double_charge=bool(prev.get("possible_double_charge")), result=result,
@@ -255,11 +269,17 @@ def note_crash(address: str, after_step: str, workflow_id: str = "", cause: str 
     _update(address, add)
 
 
-def receipt(address: str) -> dict[str, Any]:
-    """What was bought for this address, by which process, and what it cost."""
+def receipt(address: str, run: str | None = None) -> dict[str, Any]:
+    """What was bought for this address, by which process, and what it cost.
+
+    With `run` (a turn's workflow id) the receipt covers that run alone: what
+    it bought, what it found already on file from an earlier check, and what a
+    step re-run after a crash got from the ledger instead of buying again."""
     doc = load(address)
     entries = [e for e in doc["entries"].values() if e.get("state") == "bought"]
     crashes = doc.get("crashes", [])
+    if run:
+        return _run_receipt(entries, crashes, run)
     lines = [
         {
             "source": e["source"], "what": e.get("label", ""), "paid": round(e.get("cost", 0.0), 4),
@@ -275,14 +295,53 @@ def receipt(address: str) -> dict[str, Any]:
         "total_paid": round(sum(l["paid"] for l in lines), 4),
         "times_a_restart_would_have_paid_again": sum(l["reused_after_restart"] for l in lines),
         "saved_by_not_paying_twice": round(saved, 4),
-        "crashes_survived": [
-            {"process_that_died": c.get("process"), "died_after_step": c.get("died_after_step"), "at": c.get("at"),
-             "cause": c.get("cause")}
-            for c in crashes
-        ],
+        "crashes_survived": [_crash_line(c) for c in crashes],
         "this_process": BOOT,
         "processes_involved": sorted({e.get("boot") for e in entries} | {b for e in entries for b in e.get("reused_by", [])}
                                      | {c.get("process") for c in crashes} - {None}),
+    }
+
+
+def _crash_line(c: dict[str, Any]) -> dict[str, Any]:
+    return {"process_that_died": c.get("process"), "died_after_step": c.get("died_after_step"), "at": c.get("at"),
+            "cause": c.get("cause")}
+
+
+def _same_run(workflow: str | None, run: str) -> bool:
+    """A crash is recorded with the agent's (child) workflow id; a run is the turn's."""
+    return bool(workflow) and workflow[:-2] == run[:-2]
+
+
+def _run_receipt(entries: list[dict[str, Any]], crashes: list[dict[str, Any]], run: str) -> dict[str, Any]:
+    lines, processes = [], set()
+    for e in sorted(entries, key=lambda e: e.get("bought_at", "")):
+        bought_here = e.get("run") == run
+        mine = [r for r in e.get("reuses", []) if r.get("run") == run]
+        if not bought_here and not mine:
+            continue  # this run never touched the lookup
+        processes |= {r.get("process") for r in mine} | ({e.get("boot")} if bought_here else set())
+        lines.append({
+            "source": e["source"], "what": e.get("label", ""),
+            # bought: paid for in this run. on_file: an earlier check of this address already paid for it.
+            "this_run": "bought" if bought_here else "on_file",
+            "paid": round(e.get("cost", 0.0), 4) if bought_here else 0.0,
+            "bought_by_process": e.get("boot"), "bought_at": e.get("bought_at"),
+            # a step of THIS run asked again for something this run had already bought: the re-run after a crash
+            "rerun_reuses": len(mine) if bought_here else 0,
+            "simulated": e.get("simulated", False),
+            **({"possible_double_charge": True} if e.get("possible_double_charge") else {}),
+        })
+    mine_crashes = [c for c in crashes if _same_run(c.get("workflow"), run)]
+    processes |= {c.get("process") for c in mine_crashes}
+    return {
+        "run": run, "lookups": lines,
+        "total_paid": round(sum(l["paid"] for l in lines), 4),
+        "bought": sum(1 for l in lines if l["this_run"] == "bought"),
+        "on_file_from_earlier_checks": sum(1 for l in lines if l["this_run"] == "on_file"),
+        "rerun_reuses": sum(l["rerun_reuses"] for l in lines),
+        "saved_on_rerun": round(sum(l["paid"] * l["rerun_reuses"] for l in lines), 4),
+        "crashes_survived": [_crash_line(c) for c in mine_crashes],
+        "processes_involved": sorted(processes - {None}),
     }
 
 
