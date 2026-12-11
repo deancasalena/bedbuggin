@@ -248,16 +248,6 @@ mid-run and fills in as lookups land). `{"found": false}` until the first lookup
   "model_cost_usd": 0.0199, "view_url": "https://app.nasiko.com/sessions/ses_…" }
 ```
 
-**`GET /api/listing?url=…`** reads a listing link so the page can fill in its form. It never starts a
-check. It tries the address in the link itself, then the page's HTML, then Exa's page reader when the
-site refuses a direct fetch and `EXA_API_KEY` is in `.env` (one small paid Exa call, outside the
-ledger). The code is `bedbuggin/listing.py`.
-
-```json
-{ "found": true, "address": "640 Eddy St, San Francisco, CA 94109", "asking_rent": 2300,
-  "bedrooms": 0, "bathrooms": 1, "missing": [], "read_from": ["page", "link"] }
-```
-
 **`GET /api/health`** — `{ "ok": true, … }`.
 
 ### Which panel shows which sponsor

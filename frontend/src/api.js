@@ -20,8 +20,6 @@ function liveApi(base) {
     job: id => get("/api/job/" + encodeURIComponent(id)),
     caseFile: (address, rent) => get(`/api/case?address=${encodeURIComponent(address)}&asking_rent=${encodeURIComponent(rent)}`),
     trace: session => get("/api/trace?session=" + encodeURIComponent(session)),
-    // Reading a listing page can be slow or refused: give up after 20 seconds and keep what the link gave.
-    listing: async link => (await fetch(base + "/api/listing?url=" + encodeURIComponent(link), { cache: "no-store", signal: AbortSignal.timeout(20000) })).json(),
   };
 }
 
@@ -44,10 +42,11 @@ function sampleApi() {
     },
     async job() {
       const c = cur, t = ((Date.now() - c.t0) / 1000) * SPEED, finished = t >= c.doneT, crashed = c.crashT != null && t >= c.crashT;
-      const beds = +c.body.bedrooms;
+      const beds = c.body.bedrooms, baths = c.body.bathrooms;
+      const unit = beds == null ? "" : ` It is a ${beds === 0 ? "studio" : beds + " bedroom"}${baths ? ` with ${baths} bath` : ""}.`;
       const job = {
         id: c.id, address: c.body.address, asking_rent: c.body.asking_rent, crash: !!c.body.crash,
-        question: `${c.body.crash ? "#crash " : ""}Is ${c.body.address} a rip-off at ${dollars(c.body.asking_rent)} a month? It is a ${beds === 0 ? "studio" : beds + " bedroom"} with ${+c.body.bathrooms} bath.`,
+        question: `${c.body.crash ? "#crash " : ""}Is ${c.body.address} a rip-off at ${dollars(c.body.asking_rent)} a month?${unit}`,
         started: at(c, 0), status: finished ? "done" : !crashed ? "running" : t < c.crashT + 4 ? "crashed" : "restarting",
         answer: null, workflow_id: t > 1.5 ? sampleDone.workflow_id : null, session: t > 1.5 ? sampleDone.session : null,
       };
@@ -72,7 +71,6 @@ function sampleApi() {
     },
     caseFile: async () => sampleCase,
     trace: async () => sampleTrace,
-    listing: async () => null,
   };
 }
 
@@ -84,8 +82,5 @@ export async function connect() {
   try { health = await (await fetch(base + "/api/health", { cache: "no-store" })).json(); } catch { health = null; }
   const up = !!(health && health.ok), live = up && !params.has("mock");
   const api = live ? liveApi(base) : sampleApi();
-  // ?mock replays a recorded run, but reading a listing link is not part of a run and spends
-  // no lookups, so it still goes to the server whenever one is answering.
-  if (!live && up) api.listing = liveApi(base).listing;
   return { live, up, agent: live ? health.nasiko_agent : null, api };
 }

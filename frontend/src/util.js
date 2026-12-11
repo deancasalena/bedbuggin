@@ -26,21 +26,6 @@ export const TOOLS = {
 };
 export const agentOf = step => step?.agent || TOOLS[step?.tool]?.agent || null;
 
-// Many listing sites put the street address in the link itself.
-export function addressFromUrl(link) {
-  let path;
-  try { path = decodeURIComponent(new URL(link).pathname); } catch { return null; }
-  const suffix = "st|street|ave|avenue|blvd|boulevard|dr|drive|rd|road|way|pl|place|ct|court|ln|lane|ter|terrace|aly|alley|pkwy|hwy|cir|sq|row|walk";
-  for (const seg of path.split("/").filter(Boolean)) {
-    const m = new RegExp(`^(\\d{1,6})-((?:[a-z0-9]+-){1,4}?)(${suffix})(?=-|$)(.*)$`, "i").exec(seg);
-    if (!m) continue;
-    const street = (m[2] + m[3]).split("-").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
-    const zip = /(?<!\d)(9\d{4})(?!\d)/.exec(m[4]) || /(?<!\d)(9\d{4})(?!\d)/.exec(path);
-    return `${m[1]} ${street}, San Francisco, CA${zip ? " " + zip[1] : ""}`;
-  }
-  return null;
-}
-
 export const isDown = job => job?.status === "crashed" || job?.status === "restarting";
 export const isOver = job => job?.status === "done" || job?.status === "failed";
 

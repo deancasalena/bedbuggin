@@ -16,8 +16,6 @@ What each endpoint reads:
                           bugs, comparables, and the graph, built with Relate
                           from the deployed agent's purchase ledger
   GET  /api/trace         tokens and cost for a session, from Nasiko
-  GET  /api/listing       address, rent, bedrooms and bathrooms read from a
-                          listing link, to fill in the form (listing.py)
 
 This process never starts a Diagrid worker, so it can't take the deployed
 agent's work. It only reads the ledger (Diagrid state store) and the CLIs.
@@ -341,19 +339,8 @@ def build_app() -> Any:
             return JSONResponse({"error": "session is required"}, 400)
         return JSONResponse(await anyio.to_thread.run_sync(session_trace, session))
 
-    async def listing_route(request: Request) -> JSONResponse:
-        import anyio
-
-        from . import listing
-
-        url = request.query_params.get("url", "").strip()
-        if not url:
-            return JSONResponse({"error": "url is required"}, 400)
-        return JSONResponse(await anyio.to_thread.run_sync(listing.from_url, url))
-
     routes = [
         Route("/api/health", health),
-        Route("/api/listing", listing_route),
         Route("/api/check", check, methods=["POST"]),
         Route("/api/job/{id}", job_status),
         Route("/api/case", case_route),

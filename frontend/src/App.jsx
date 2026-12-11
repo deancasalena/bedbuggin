@@ -3,10 +3,8 @@ import { connect } from "./api";
 import Scene from "./Scene";
 import Results from "./Results";
 import Hood from "./Hood";
-import { PRESETS, addressFromUrl, dur, isDown, isOver, sleep, statusText } from "./util";
+import { PRESETS, dur, isDown, isOver, sleep, statusText } from "./util";
 
-const BEDS = [["0", "Studio"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]];
-const BATHS = ["1", "1.5", "2", "3"];
 const SAVED = "bb.job";
 
 // The tool step that was open when the agent's process died.
@@ -45,9 +43,6 @@ export default function App() {
   const [error, setError] = useState("");
   const [settled, setSettled] = useState(false);
   const [data, setData] = useState(null);
-  const [link, setLink] = useState("");
-  const [linkNote, setLinkNote] = useState(null);
-  const [reading, setReading] = useState(false);
   const crash = useRef({ id: null, n: null });
   const resultsRef = useRef(null), heroRef = useRef(null);
 
@@ -69,7 +64,7 @@ export default function App() {
       const j = await c.api.job(saved.id).catch(() => null);
       if (off || !j || j.error) return localStorage.removeItem(SAVED);
       const b = saved.body;
-      setForm({ address: b.address, rent: String(b.asking_rent), beds: String(b.bedrooms), baths: String(b.bathrooms), crash: !!b.crash });
+      setForm({ address: b.address, rent: String(b.asking_rent), beds: String(b.bedrooms ?? ""), baths: String(b.bathrooms ?? ""), crash: !!b.crash });
       begin(j, b);
     });
     return () => { off = true; };
@@ -123,9 +118,13 @@ export default function App() {
   async function submit(ev) {
     ev.preventDefault();
     if (busy || !conn) return;
-    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: +form.beds, bathrooms: +form.baths, crash: form.crash };
+    // Bedrooms and bathrooms are optional: left blank, the agents work from the address alone.
+    const num = v => (String(v).trim() === "" ? null : +v);
+    const b = { address: form.address.trim(), asking_rent: +form.rent, bedrooms: num(form.beds), bathrooms: num(form.baths), crash: form.crash };
     if (!b.address) return setError("Enter the apartment's address.");
     if (!(b.asking_rent > 0)) return setError("Enter the asking rent in dollars a month.");
+    if (b.bedrooms != null && !(b.bedrooms >= 0 && b.bedrooms <= 20)) return setError("Bedrooms should be a number from 0 (a studio) to 20.");
+    if (b.bathrooms != null && !(b.bathrooms > 0 && b.bathrooms <= 20)) return setError("Bathrooms should be a number above 0, such as 1 or 2.5.");
     setError("");
     setBusy(true);
     try {
@@ -140,44 +139,6 @@ export default function App() {
   }
 
   const set = patch => setForm(f => ({ ...f, ...patch }));
-
-  // Fill the form from a listing link. The address in the link itself goes in at once;
-  // the rent and rooms follow if the server can read the listing page.
-  const [lit, setLit] = useState([]);
-  const flash = names => { setLit(names); setTimeout(() => setLit([]), 1800); };
-  async function readLink(value = link) {
-    let url = value.trim();
-    if (!url || !conn || reading) return;
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^\/+/, "");
-    let host = "";
-    try { host = new URL(url).hostname; } catch { /* not a link */ }
-    if (!host.includes(".")) return setLinkNote({ bad: true, text: "That doesn’t look like a link. Paste the listing’s web address." });
-    setLink(url);
-    const fromLink = addressFromUrl(url);
-    if (fromLink) { set({ address: fromLink }); flash(["address"]); }
-    setReading(true);
-    setLinkNote({ busy: true, text: fromLink ? "Got the address from the link. Reading the listing for the rent…" : "Reading the listing…" });
-    const r = (await conn.api.listing(url).catch(() => null)) || {};
-    const patch = {}, filled = [], fromPage = [];
-    const address = r.address || fromLink;
-    if (address) { patch.address = address; filled.push("address"); }
-    if (r.asking_rent) { patch.rent = String(Math.round(r.asking_rent)); filled.push("rent"); fromPage.push("rent"); }
-    else if (address) patch.rent = "";  // a new address with the last listing's rent would be a wrong check
-    if (r.bedrooms != null) { patch.beds = String(Math.min(4, Math.max(0, Math.round(r.bedrooms)))); filled.push("beds"); fromPage.push("bedrooms"); }
-    if (r.bathrooms != null) { patch.baths = BATHS.reduce((best, v) => (Math.abs(+v - r.bathrooms) < Math.abs(+best - r.bathrooms) ? v : best)); filled.push("baths"); fromPage.push("bathrooms"); }
-    set(patch);
-    flash(filled);
-    setReading(false);
-    const missing = [!address && "the address", !r.asking_rent && "the rent"].filter(Boolean);
-    setLinkNote(!filled.length
-      ? { bad: true, text: "Couldn’t read that listing. Fill it in below." }
-      : {
-        bad: missing.length > 0,
-        text: `Filled in ${filled.length === 1 ? "the address" : "what the listing shows"}.`
-          + (fromPage.length ? ` The ${fromPage.join(", ")} came from the listing page, so check ${fromPage.length > 1 ? "them" : "it"}.` : "")
-          + (missing.length ? ` Add ${missing.join(" and ")} below.` : ""),
-      });
-  }
 
   const crashTool = job?.run?.steps.find(s => s.n === crashN)?.tool;
   const [title, sub] = job ? statusText(job, crashTool) : [];
@@ -200,20 +161,9 @@ export default function App() {
         <section className="hero" ref={heroRef}>
           <div className="ask">
             <h1>Is this apartment a rip-off?</h1>
-            <p className="lede">Paste a San Francisco listing, or type it in. Three agents buy the property record and a rent estimate, check bed bug complaints and the web, and come back with a verdict.</p>
+            <p className="lede">Enter a San Francisco listing. Three agents buy the property record and a rent estimate, check bed bug complaints and the web, and come back with a verdict.</p>
             <form onSubmit={submit} noValidate>
-              <div className="linkrow">
-                <label className="field">
-                  <span>Paste a listing link</span>
-                  <input type="text" inputMode="url" className="linkinput" value={link} placeholder="https://… Craigslist, Zillow, Apartments.com"
-                    onChange={e => setLink(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); readLink(); } }}
-                    onPaste={e => { const t = e.clipboardData.getData("text"); if (/^https?:\/\//i.test(t.trim())) { e.preventDefault(); setLink(t.trim()); readLink(t); } }} />
-                </label>
-                <button type="button" className="ghost" onClick={() => readLink()} disabled={!link.trim() || reading}>{reading ? "Reading…" : "Fill in"}</button>
-                <p className={`linknote${linkNote?.bad ? " bad" : ""}${linkNote?.busy ? " busy" : ""}`} aria-live="polite">{linkNote ? linkNote.text : "or fill it in yourself:"}</p>
-              </div>
-              <label className={`field${lit.includes("address") ? " lit" : ""}`}>
+              <label className="field">
                 <span>Address</span>
                 <input type="text" value={form.address} onChange={e => set({ address: e.target.value })} placeholder="640 Eddy St, San Francisco, CA 94109" autoComplete="off" />
               </label>
@@ -222,23 +172,21 @@ export default function App() {
                   <button type="button" key={p.address} onClick={() => set({ address: p.address, rent: String(p.rent), beds: p.beds, baths: p.baths })}>{p.address.split(",")[0]}</button>
                 ))}
               </div>
-              <label className={`field${lit.includes("rent") ? " lit" : ""}`}>
+              <label className="field">
                 <span>Asking rent, dollars a month</span>
                 <input type="number" min="1" step="1" inputMode="numeric" value={form.rent} onChange={e => set({ rent: e.target.value })} placeholder="2300" />
               </label>
               <div className="pair">
-                <fieldset className={`field${lit.includes("beds") ? " lit" : ""}`}>
-                  <legend>Bedrooms</legend>
-                  <div className="seg">
-                    {BEDS.map(([v, l]) => <label key={v}><input type="radio" name="beds" value={v} checked={form.beds === v} onChange={() => set({ beds: v })} />{l}</label>)}
-                  </div>
-                </fieldset>
-                <fieldset className={`field${lit.includes("baths") ? " lit" : ""}`}>
-                  <legend>Bathrooms</legend>
-                  <div className="seg">
-                    {BATHS.map(v => <label key={v}><input type="radio" name="baths" value={v} checked={form.baths === v} onChange={() => set({ baths: v })} />{v}</label>)}
-                  </div>
-                </fieldset>
+                <label className="field">
+                  <span>Bedrooms</span>
+                  <input type="number" min="0" max="20" step="1" inputMode="numeric" value={form.beds} onChange={e => set({ beds: e.target.value })} placeholder="0" />
+                  <small>0 for a studio</small>
+                </label>
+                <label className="field">
+                  <span>Bathrooms</span>
+                  <input type="number" min="0" max="20" step="0.5" inputMode="decimal" value={form.baths} onChange={e => set({ baths: e.target.value })} placeholder="1" />
+                  <small>halves are fine: 1.5, 2.5</small>
+                </label>
               </div>
               {error && <p className="form-error" role="alert">{error}</p>}
               <button className="go" type="submit" disabled={busy || !conn}>{busy ? "Checking…" : "Check this apartment"}</button>

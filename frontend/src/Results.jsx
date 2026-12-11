@@ -56,7 +56,7 @@ function Verdict({ c, job, body }) {
   const headline = d == null ? "No estimate to compare against" : d === 0 ? "Right at the estimate"
     : `${dollars(Math.abs(d))} (${Math.abs(v.percent_vs_estimate)}%) ${d > 0 ? "above" : "below"} the estimate`;
   const facts = [
-    ["Asking", dollars(l.asking_rent) + " a month"], ["Unit", body ? `${bedsLabel(body.bedrooms)}, ${body.bathrooms} bath` : null],
+    ["Asking", dollars(l.asking_rent) + " a month"], ["Unit", body?.bedrooms != null ? bedsLabel(body.bedrooms) + (body.bathrooms ? `, ${body.bathrooms} bath` : "") : null],
     ["Built", l.year_built], ["Size", l.sqft && l.sqft.toLocaleString() + " sq ft"], ["Type", l.property_type],
     ["Units", l.units_in_building], ["Last sold", l.last_sale_date && String(l.last_sale_date).slice(0, 10)],
     ["Owner", (c.owners || []).map(o => o.name).filter(Boolean).join(", ")],
