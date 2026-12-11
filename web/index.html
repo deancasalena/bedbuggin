@@ -25,8 +25,25 @@
 const $ = id => document.getElementById(id);
 // SAMPLE MODE: the public site (bedbuggin.com) is static, with no server behind it.
 // If /api/health doesn't answer, replay the real responses saved in samples/.
+// On a laptop the page and the API share an origin (uv run web). On bedbuggin.com the API is the
+// Fly.io backend, which wants a passphrase: POST /api/login -> token -> Authorization header.
+const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://api.bedbuggin.com";
+let token = sessionStorage.getItem("bedbuggin_token") || "";
+const api = async (path, opts = {}) => {
+  const go = () => fetch(API_BASE + path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
+  let r = await go();
+  if (r.status === 401) {
+    const passphrase = prompt("Passphrase for the live demo:");
+    if (!passphrase) return r;
+    const l = await fetch(API_BASE + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passphrase }) });
+    if (!l.ok) { alert("Wrong passphrase"); return r; }
+    token = (await l.json()).token; sessionStorage.setItem("bedbuggin_token", token);
+    r = await go();
+  }
+  return r;
+};
 let live = false;
-fetch("/api/health").then(r => { live = r.ok && (r.headers.get("content-type") || "").includes("json"); }).catch(() => {})
+fetch(API_BASE + "/api/health").then(r => { live = r.ok && (r.headers.get("content-type") || "").includes("json"); }).catch(() => {})
   .finally(() => { if (!live) $("status").textContent = "sample mode: replaying a real recorded run (the live demo runs locally)"; });
 const sample = async name => (await fetch("samples/" + name)).json();
 const show = (id, v) => $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2);
@@ -42,18 +59,18 @@ $("go").onclick = async () => {
   }
   const body = { address: $("address").value, asking_rent: +$("rent").value, bedrooms: $("beds").value,
                  bathrooms: $("baths").value, crash: $("crash").checked };
-  const r = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await api("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   let job = await r.json();
   if (!r.ok) return show("status", job);
   while (true) {
-    job = await (await fetch("/api/job/" + job.id)).json();
+    job = await (await api("/api/job/" + job.id)).json();
     show("status", job.status + (job.recovered ? " (recovered after a restart)" : ""));
     if (job.run) show("run", job.run.steps.map(s => `#${s.n} ${s.kind} ${s.tool || ""} ${s.seconds ?? "…"}s ${s.state}`).join("\n"));
     if (job.answer) show("answer", job.answer);
     if (job.status === "done" || job.status === "failed") break;
     await new Promise(ok => setTimeout(ok, 2000));
   }
-  show("case", await (await fetch(`/api/case?address=${encodeURIComponent(body.address)}&asking_rent=${body.asking_rent}`)).json());
-  if (job.session) show("trace", await (await fetch("/api/trace?session=" + job.session)).json());
+  show("case", await (await api(`/api/case?address=${encodeURIComponent(body.address)}&asking_rent=${body.asking_rent}`)).json());
+  if (job.session) show("trace", await (await api("/api/trace?session=" + job.session)).json());
 };
 </script>

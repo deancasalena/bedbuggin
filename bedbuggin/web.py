@@ -42,7 +42,57 @@ PORT = int(os.environ.get("WEB_PORT", "8787"))
 CASE_WORKFLOW = "bedbuggin.case.workflow"  # the turn; its agents are child workflows (durable.py)
 WEB_DIR = Path(os.environ.get("WEB_DIR", "web")).resolve()
 
+HOST = os.environ.get("WEB_HOST", "127.0.0.1")
+# Public deployment (Fly.io): a single shared passphrase. No users, no database:
+# POST /api/login trades the passphrase for a signed token that expires.
+PASSPHRASE = os.environ.get("WEB_PASSPHRASE", "")  # empty = no login (local use)
+TOKEN_HOURS = float(os.environ.get("WEB_TOKEN_HOURS", "12"))
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get(
+    "WEB_ALLOWED_ORIGINS", "https://bedbuggin.com,http://bedbuggin.com,https://www.bedbuggin.com,http://www.bedbuggin.com"
+).split(",") if o.strip()]
+# Each NEW address buys two RentCast lookups; cap how many this server will start.
+MAX_NEW_ADDRESSES = int(os.environ.get("WEB_MAX_NEW_ADDRESSES", "8"))
+_new_addresses: set[str] = set()
+_failed_logins: list[float] = []
+
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def _sign(expires: int) -> str:
+    import hashlib
+    import hmac
+
+    key = (os.environ.get("WEB_SECRET") or PASSPHRASE).encode()
+    return hmac.new(key, str(expires).encode(), hashlib.sha256).hexdigest()
+
+
+def make_token() -> tuple[str, int]:
+    expires = int(time.time() + TOKEN_HOURS * 3600)
+    return f"{expires}.{_sign(expires)}", expires
+
+
+def token_ok(token: str) -> bool:
+    import hmac
+
+    try:
+        expires, sig = token.split(".", 1)
+        return int(expires) > time.time() and hmac.compare_digest(sig, _sign(int(expires)))
+    except (ValueError, AttributeError):
+        return False
+
+
+def passphrase_ok(given: str) -> bool:
+    """Constant-time check, with a brake on guessing: 10 wrong tries a minute."""
+    import hmac
+
+    now = time.time()
+    _failed_logins[:] = [t for t in _failed_logins if now - t < 60]
+    if len(_failed_logins) >= 10:
+        return False
+    ok = bool(PASSPHRASE) and hmac.compare_digest(given.strip().encode(), PASSPHRASE.encode())
+    if not ok:
+        _failed_logins.append(now)
+    return ok
 jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
 
@@ -51,6 +101,8 @@ _jobs_lock = threading.Lock()
 def _run(args: list[str], timeout: int = 60, stdout_only: bool = False) -> tuple[int, str]:
     """Run a CLI and return (exit code, cleaned output). Never logs the output.
     `stdout_only` for JSON output: CLIs print notices on stderr."""
+    if args[0] == "diagrid" and os.environ.get("DIAGRID_API_KEY"):
+        args = [*args, "--api-key", os.environ["DIAGRID_API_KEY"]]  # on a server: no interactive login
     try:
         p = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -73,9 +125,17 @@ def use_deployed_ledger() -> None:
     """Point the ledger at the DEPLOYED agent's records. Dapr scopes state by
     app, so the local `bedbuggin-dev` values in .env would show a different
     ledger. The values are read from the Diagrid CLI and kept in memory only."""
-    from .setup_cli import diagrid_values
+    if os.environ.get("NASIKO_CONFIG_B64"):  # on a server: the CLI's login comes from a secret
+        import base64
 
-    os.environ.update(diagrid_values(DIAGRID_AGENT, DIAGRID_PROJECT))
+        cfg = Path.home() / ".nasiko" / "config.json"
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        cfg.write_bytes(base64.b64decode(os.environ["NASIKO_CONFIG_B64"]))
+        cfg.chmod(0o600)
+    if not os.environ.get("WEB_USE_ENV"):  # locally: read the deployed agent's values from the Diagrid CLI
+        from .setup_cli import diagrid_values
+
+        os.environ.update(diagrid_values(DIAGRID_AGENT, DIAGRID_PROJECT))
     os.environ.pop("LEDGER_FILE", None)
     os.environ.setdefault("GRAPH_PATH", str(Path("data/web-graph").resolve()))
 
@@ -275,6 +335,7 @@ def case(address: str, asking_rent: float | None) -> dict[str, Any]:
 
 # ------------------------------------------------------------------ HTTP
 def build_app() -> Any:
+    import anyio
     from starlette.applications import Starlette
     from starlette.middleware.cors import CORSMiddleware
     from starlette.requests import Request
@@ -282,10 +343,34 @@ def build_app() -> Any:
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
 
+    def authed(request: Request) -> bool:
+        if not PASSPHRASE:
+            return True
+        header = request.headers.get("authorization", "")
+        return header.lower().startswith("bearer ") and token_ok(header[7:].strip())
+
+    denied = JSONResponse({"error": "sign in first: POST /api/login with the passphrase", "login_required": True}, 401)
+
     async def health(_: Request) -> JSONResponse:
-        return JSONResponse({"ok": True, "nasiko_agent": NASIKO_AGENT, "diagrid_agent": DIAGRID_AGENT})
+        return JSONResponse({"ok": True, "login_required": bool(PASSPHRASE), "nasiko_agent": NASIKO_AGENT,
+                             "diagrid_agent": DIAGRID_AGENT})
+
+    async def login(request: Request) -> JSONResponse:
+        try:
+            given = str((await request.json()).get("passphrase") or "")
+        except ValueError:
+            given = ""
+        if not PASSPHRASE:
+            return JSONResponse({"token": "", "login_required": False})
+        if not passphrase_ok(given):
+            await anyio.sleep(1)
+            return JSONResponse({"error": "wrong passphrase"}, 401)
+        token, expires = make_token()
+        return JSONResponse({"token": token, "expires": _iso(expires)})
 
     async def check(request: Request) -> JSONResponse:
+        if not authed(request):
+            return denied
         b = await request.json()
         address = str(b.get("address") or "").strip()
         try:
@@ -294,8 +379,17 @@ def build_app() -> Any:
             baths = None if b.get("bathrooms") in (None, "") else float(b["bathrooms"])
         except (TypeError, ValueError):
             return JSONResponse({"error": "asking_rent, bedrooms and bathrooms must be numbers"}, 400)
-        if not address or rent <= 0:
+        if not address or rent <= 0 or len(address) > 200:
             return JSONResponse({"error": "address and asking_rent are required"}, 400)
+        if PASSPHRASE:  # public server: a new address costs real money, so ration them
+            from . import ledger
+
+            known = await anyio.to_thread.run_sync(lambda: bool(ledger.load(address)["entries"]))
+            if not known and ledger.address_key(address) not in _new_addresses:
+                if len(_new_addresses) >= MAX_NEW_ADDRESSES:
+                    return JSONResponse({"error": f"this demo server has used its {MAX_NEW_ADDRESSES} new-address checks; "
+                                                  "try an address that was already checked"}, 429)
+                _new_addresses.add(ledger.address_key(address))
         with _jobs_lock:
             if any(j["status"] in ("running", "crashed", "restarting") for j in jobs.values()):
                 return JSONResponse({"error": "a check is already running; wait for it to finish"}, 409)
@@ -309,19 +403,19 @@ def build_app() -> Any:
         return JSONResponse(_public(job), 202)
 
     async def job_status(request: Request) -> JSONResponse:
+        if not authed(request):
+            return denied
         job = jobs.get(request.path_params["id"])
         if not job:
             return JSONResponse({"error": "no such job"}, 404)
         out = _public(job)
         if job.get("workflow_id"):
-            import anyio
-
             out["run"] = await anyio.to_thread.run_sync(workflow_steps, job["workflow_id"])
         return JSONResponse(out)
 
     async def case_route(request: Request) -> JSONResponse:
-        import anyio
-
+        if not authed(request):
+            return denied
         address = request.query_params.get("address", "").strip()
         if not address:
             return JSONResponse({"error": "address is required"}, 400)
@@ -332,8 +426,8 @@ def build_app() -> Any:
         return JSONResponse(await anyio.to_thread.run_sync(case, address, rent))
 
     async def trace_route(request: Request) -> JSONResponse:
-        import anyio
-
+        if not authed(request):
+            return denied
         session = request.query_params.get("session", "").strip()
         if not re.fullmatch(r"[A-Za-z0-9_.-]{6,80}", session):
             return JSONResponse({"error": "session is required"}, 400)
@@ -341,6 +435,7 @@ def build_app() -> Any:
 
     routes = [
         Route("/api/health", health),
+        Route("/api/login", login, methods=["POST"]),
         Route("/api/check", check, methods=["POST"]),
         Route("/api/job/{id}", job_status),
         Route("/api/case", case_route),
@@ -350,7 +445,9 @@ def build_app() -> Any:
         routes.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))
     app = Starlette(routes=routes)
     # Local dev servers (Vite and friends) on any localhost port may call the API.
-    app.add_middleware(CORSMiddleware, allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?", allow_methods=["*"], allow_headers=["*"])
+    # and so may the public page; the token travels in the Authorization header, not a cookie.
+    app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
+                       allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?", allow_methods=["*"], allow_headers=["*"])
     return app
 
 
@@ -366,7 +463,7 @@ def main() -> None:
     setup_logging()
     use_deployed_ledger()
     log.info("bedbuggin web on http://localhost:%s (serving %s)", PORT, WEB_DIR)
-    uvicorn.run(build_app(), host="127.0.0.1", port=PORT, log_level="warning")
+    uvicorn.run(build_app(), host=HOST, port=PORT, log_level="warning")
 
 
 if __name__ == "__main__":

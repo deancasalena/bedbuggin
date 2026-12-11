@@ -7,3 +7,7 @@
 data/*.scratch.rl
 node_modules
 dist
+*.zip
+data
+tests
+.github
