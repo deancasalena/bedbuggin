@@ -1,5 +1,5 @@
-import Graph from "./Graph";
-import { TOOLS, bedsLabel, cents, clock, dollars, safeUrl } from "./util";
+import { SAMPLE } from "./api";
+import { bedsLabel, dollars, safeUrl } from "./util";
 
 const Head = ({ children, by }) => <h2 className="sec"><span>{children}</span>{by && <em>{by}</em>}</h2>;
 
@@ -8,11 +8,12 @@ function Prose({ text }) {
   const inline = s => s.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
   const blocks = [];
   let list = null;
-  for (const raw of String(text || "").replace(/^↻\s*/, "").split("\n")) {
+  for (const raw of String(text || "").split("\n")) {
     const line = raw.trim(), item = /^[-*]\s+(.*)/.exec(line);
+    if (/^\**receipt\b/i.test(item ? item[1] : line)) break;  // the receipt and crash notes live under the hood
     if (item) { if (!list) blocks.push((list = [])); list.push(item[1]); continue; }
     list = null;
-    if (line) blocks.push(line);
+    if (line && !/^(↻|Recovered after a restart)/.test(line)) blocks.push(line);
   }
   return (
     <div className="prose">
@@ -73,65 +74,34 @@ function Verdict({ c, job, body }) {
       </div>
       <Range c={c} />
       <p className="facts">{facts.map(([k, val]) => <span key={k}><i>{k}</i> {val}</span>)}</p>
-      {job.answer && <><h4>What the agent said</h4><Prose text={job.answer} /></>}
+      {job.answer && <><h4>The Judge’s write-up</h4><Prose text={job.answer} /></>}
     </article>
-  );
-}
-
-function Receipt({ r }) {
-  const lookups = r.lookups || [];
-  return (
-    <aside className="receipt">
-      <div className="r-title">RECEIPT</div>
-      <div className="r-sub">purchase ledger · Diagrid state store</div>
-      {lookups.length === 0 && <p>No lookups bought.</p>}
-      {lookups.map((k, i) => (
-        <div className="r-item" key={i}>
-          <div className="r-row"><span>{k.what || k.source}</span><span>{cents(k.paid)}</span></div>
-          <div className="r-note">
-            bought by {k.bought_by_process} at {clock(k.bought_at)}
-            {k.reused_after_restart > 0 && <b>reused {k.reused_after_restart}× instead of bought again</b>}
-            {k.simulated && <span>simulated: canned data, no key set</span>}
-            {k.possible_double_charge && <b className="red">possible double charge: the process died mid-purchase</b>}
-          </div>
-        </div>
-      ))}
-      <div className="r-rule" />
-      <div className="r-row r-total"><span>TOTAL PAID</span><span>{cents(r.total_paid ?? 0)}</span></div>
-      {r.times_a_restart_would_have_paid_again > 0 && (
-        <div className="r-saved">
-          <b>{cents(r.saved_by_not_paying_twice)} NOT PAID TWICE</b>
-          {r.times_a_restart_would_have_paid_again} time(s) a restart or a repeat check reused a lookup from the ledger.
-        </div>
-      )}
-      {(r.crashes_survived || []).map((k, i) => (
-        <div className="r-crash" key={i}>CRASH SURVIVED: process {k.process_that_died} died after {TOOLS[k.died_after_step]?.name.toLowerCase() || k.died_after_step} at {clock(k.at)}</div>
-      ))}
-      {(r.processes_involved || []).length > 0 && <div className="r-note">processes: {r.processes_involved.join(" · ")}</div>}
-      <div className="r-thanks">* * * nothing paid twice * * *</div>
-    </aside>
   );
 }
 
 function Comps({ c }) {
   const ask = c.listing?.asking_rent, comps = [...(c.comparables || [])].sort((a, b) => (a.rent ?? 0) - (b.rent ?? 0));
-  if (!comps.length) return <p className="empty">No comparables came back for this address.</p>;
+  if (!comps.length) return <p className="empty">No similar units came back for this address.</p>;
+  const cheaper = comps.filter(k => k.rent != null && ask != null && k.rent < ask).length;
   return (
-    <table>
-      <thead><tr><th>Address</th><th>Unit</th><th className="num">Sq ft</th><th className="num">Away</th><th className="num">Rent</th><th className="num">vs asking</th></tr></thead>
-      <tbody>
-        {comps.map((k, i) => {
-          const d = ask != null && k.rent != null ? k.rent - ask : null;
-          return (
-            <tr key={i}>
-              <td>{k.address}</td><td>{bedsLabel(k.bedrooms)}</td><td className="num">{k.sqft ? k.sqft.toLocaleString() : "—"}</td>
-              <td className="num">{k.miles != null ? k.miles + " mi" : "—"}</td><td className="num"><b>{dollars(k.rent)}</b></td>
-              <td className={`num ${d < 0 ? "cheaper" : ""}`}>{d == null ? "" : d < 0 ? "−" + dollars(-d) : "+" + dollars(d)}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <>
+      <p className="intro">{comps.length} similar units nearby. {ask != null && <><b>{cheaper} of them rent for less</b> than the {dollars(ask)} asked here.</>}</p>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th className="num">Distance</th><th className="num">Their rent</th><th>Compared with this one</th></tr></thead>
+        <tbody>
+          {comps.map((k, i) => {
+            const d = ask != null && k.rent != null ? k.rent - ask : null;
+            return (
+              <tr key={i}>
+                <td>{k.address}</td><td>{bedsLabel(k.bedrooms)}{k.sqft ? `, ${k.sqft.toLocaleString()} sq ft` : ""}</td>
+                <td className="num">{k.miles != null ? k.miles + " mi" : "—"}</td><td className="num"><b>{dollars(k.rent)}</b></td>
+                <td className={d < 0 ? "cheaper" : ""}>{d == null ? "" : d === 0 ? "the same rent" : d < 0 ? `${dollars(-d)} a month cheaper` : `${dollars(d)} a month more`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </>
   );
 }
 
@@ -161,21 +131,6 @@ function Complaints({ b = {} }) {
   );
 }
 
-function Trace({ t }) {
-  if (!t) return <p className="empty">Reading the trace from Nasiko…</p>;
-  if (t.error || t.tokens == null) return <p className="empty">Nasiko has no numbers for this session yet.</p>;
-  return (
-    <>
-      <div className="stats">
-        <div><b>{t.tokens.toLocaleString()}</b><span>tokens: {(t.prompt_tokens ?? 0).toLocaleString()} in, {(t.completion_tokens ?? 0).toLocaleString()} out</span></div>
-        <div><b>${(t.model_cost_usd ?? 0).toFixed(4)}</b><span>model cost</span></div>
-        <div><b>{t.traces ?? "—"}</b><span>trace(s)</span></div>
-      </div>
-      {t.view_url && <a href={safeUrl(t.view_url)} target="_blank" rel="noopener noreferrer">Open the session in Nasiko</a>}
-    </>
-  );
-}
-
 export default function Results({ data, job, body, live }) {
   const c = data.caseFile;
   if (!c || !c.found) {
@@ -183,31 +138,24 @@ export default function Results({ data, job, body, live }) {
       <section className="results">
         <Head>The verdict</Head>
         {job.answer && <Prose text={job.answer} />}
-        <p className="empty">No case file for this address yet: the agent bought no lookups.</p>
+        <p className="empty">No case file for this address yet: the team bought no lookups.</p>
       </section>
     );
   }
   const web = c.web || [];
   return (
     <section className="results">
-      {!live && <p className="sample-note"><b>Sample replay.</b> The server is not connected, so everything below is the recorded run for 640 Eddy St at $2,300, whatever was typed in the form.</p>}
-      <Head by="CrewAI agent">The verdict</Head>
-      <div className="front">
-        <Verdict c={c} job={job} body={body} />
-        <Receipt r={c.receipt || {}} />
-      </div>
+      {!live && <p className="sample-note"><b>Sample replay.</b> The server is not connected, so everything below is the recorded run for {SAMPLE.address?.split(",")[0]} at {dollars(SAMPLE.rent)}, whatever was typed in the form.</p>}
+      <Head>The verdict</Head>
+      <Verdict c={c} job={job} body={body} />
+
+      <Head by="Source: RentCast">Similar units nearby</Head>
+      <Comps c={c} />
 
       <div className="cols">
-        <div><Head by="RentCast">Comparable units</Head><Comps c={c} /></div>
-        <div><Head by="SF 311 open data">Bed bug complaints</Head><Complaints b={c.bed_bug_complaints} /></div>
-      </div>
-
-      <Head by="Relate by Neo4j">The case file, as a graph</Head>
-      <Graph graph={c.graph || { nodes: [], edges: [] }} />
-
-      <div className="cols wide">
+        <div><Head by="Source: SF 311 open data">Bed bug complaints</Head><Complaints b={c.bed_bug_complaints} /></div>
         <div>
-          <Head by="Exa">On the web</Head>
+          <Head by="Source: Exa">On the web</Head>
           {web.length === 0 ? <p className="empty">Nothing found on the web.</p> : (
             <ul className="web">
               {web.map((w, i) => {
@@ -217,7 +165,6 @@ export default function Results({ data, job, body, live }) {
             </ul>
           )}
         </div>
-        <div><Head by="Nasiko">Tokens and cost</Head><Trace t={data.trace} /></div>
       </div>
     </section>
   );

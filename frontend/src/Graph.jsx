@@ -1,17 +1,8 @@
 import { useMemo, useState } from "react";
 import { short } from "./util";
 
-// One ink, so node types are told apart by shape and shading, not colour.
-const GLYPH = {
-  Listing: r => <circle r={r + 7} fill="var(--ink)" />,
-  Purchase: r => <><circle r={r + 3} fill="var(--paper)" /><circle r={r - 1} fill="var(--ink)" stroke="none" /></>,
-  Comparable: r => <circle r={r} fill="var(--paper)" />,
-  Complaint: r => <><circle r={r} fill="var(--paper)" /><circle r={r} fill="url(#cross)" /></>,
-  WebPage: r => <rect x={-r} y={-r} width={2 * r} height={2 * r} fill="var(--paper)" />,
-  Owner: r => <path d={`M0,${-r - 2} L${r + 2},${r} L${-r - 2},${r} Z`} fill="url(#hatch)" />,
-  RentEstimate: r => <path d={`M0,${-r - 2} L${r + 2},0 L0,${r + 2} L${-r - 2},0 Z`} fill="var(--paper)" />,
-};
-const glyph = type => (GLYPH[type] || GLYPH.Comparable)(5.5);
+const SIZE = { Listing: 12, Purchase: 7.5 };
+const dot = (type, r) => <circle r={r ?? SIZE[type] ?? 5} className={`t-${type}`} />;
 const R1 = 92, R2 = 190;
 
 function layout(graph) {
@@ -64,7 +55,7 @@ export default function Graph({ graph }) {
           return (
             <g key={n.id} className={`node${n.id === sel ? " sel" : ""}${picked && !near.has(n.id) ? " dim" : ""}`} tabIndex={0} role="button" aria-label={`${n.type}: ${n.label}`}
               onClick={() => setSel(n.id)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(n.id); } }}>
-              <g transform={`translate(${p.x},${p.y})`}>{glyph(n.type)}</g>
+              <g transform={`translate(${p.x},${p.y})`}>{dot(n.type)}</g>
               {isHub ? <text className="halo" textAnchor="middle" y="30">{short(n.label.split(",")[0], 26)}</text>
                 : n.type === "Purchase" ? <text className="halo" textAnchor="middle" x={p.x} y={p.y + 22}>{short(n.label, 24)}</text>
                 : <text transform={`rotate(${flip ? deg + 180 : deg}) translate(${flip ? -(R2 + 12) : R2 + 12},0)`} textAnchor={flip ? "end" : "start"} dy="0.32em">{short(n.label, 24)}</text>}
@@ -75,7 +66,7 @@ export default function Graph({ graph }) {
       <div className="ginfo">
         <p className="glegend">
           {Object.entries(counts).map(([t, n]) => (
-            <span key={t}><svg viewBox="-12 -12 24 24" width="18" height="18"><g className="keyglyph">{(GLYPH[t] || GLYPH.Comparable)(t === "Listing" ? 0 : 5.5)}</g></svg>{t} × {n}</span>
+            <span key={t}><svg viewBox="-8 -8 16 16" width="12" height="12">{dot(t, 6)}</svg>{t} × {n}</span>
           ))}
         </p>
         <p className="gnote">{nodes.length} nodes, {edges.length} relationships. Each fact hangs off the purchase that paid for it; select one to see its other links.</p>

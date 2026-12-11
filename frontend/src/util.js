@@ -14,14 +14,32 @@ export const PRESETS = [
   { address: "950 Pine St, San Francisco, CA 94108", rent: 2900, beds: "1", baths: "1" },
 ];
 
-// The agent's five tools, in the order it calls them, and where each errand goes in the drawing.
+// The team's tools: which agent calls each, and where that errand goes in the drawing.
+export const AGENTS = ["Records", "Street", "Judge"];
 export const TOOLS = {
-  property_record: { name: "Property record", src: "RentCast", cost: "paid", dest: "rentcast" },
-  rent_estimate: { name: "Rent estimate", src: "RentCast", cost: "paid", dest: "rentcast" },
-  bedbug_reports: { name: "Bed bug complaints", src: "SF 311", cost: "free", dest: "sf311" },
-  web_search: { name: "Web search", src: "Exa", cost: "paid", dest: "exa" },
-  case_file: { name: "Case file", src: "Relate", cost: "free", dest: "relate" },
+  property_record: { name: "Property record", src: "RentCast", dest: "rentcast", agent: "Records" },
+  rent_estimate: { name: "Rent estimate", src: "RentCast", dest: "rentcast", agent: "Records" },
+  bedbug_reports: { name: "Bed bug complaints", src: "SF 311", dest: "sf311", agent: "Street" },
+  web_search: { name: "Web search", src: "Exa", dest: "exa", agent: "Street" },
+  case_file: { name: "Case file", src: "Relate", dest: "relate", agent: "Judge" },
+  run_cypher: { name: "Graph query", src: "Relate", dest: "relate", agent: "Judge" },
 };
+export const agentOf = step => step?.agent || TOOLS[step?.tool]?.agent || null;
+
+// Many listing sites put the street address in the link itself.
+export function addressFromUrl(link) {
+  let path;
+  try { path = decodeURIComponent(new URL(link).pathname); } catch { return null; }
+  const suffix = "st|street|ave|avenue|blvd|boulevard|dr|drive|rd|road|way|pl|place|ct|court|ln|lane|ter|terrace|aly|alley|pkwy|hwy|cir|sq|row|walk";
+  for (const seg of path.split("/").filter(Boolean)) {
+    const m = new RegExp(`^(\\d{1,6})-((?:[a-z0-9]+-){1,4}?)(${suffix})(?=-|$)(.*)$`, "i").exec(seg);
+    if (!m) continue;
+    const street = (m[2] + m[3]).split("-").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    const zip = /(?<!\d)(9\d{4})(?!\d)/.exec(m[4]) || /(?<!\d)(9\d{4})(?!\d)/.exec(path);
+    return `${m[1]} ${street}, San Francisco, CA${zip ? " " + zip[1] : ""}`;
+  }
+  return null;
+}
 
 export const isDown = job => job?.status === "crashed" || job?.status === "restarting";
 export const isOver = job => job?.status === "done" || job?.status === "failed";
@@ -31,7 +49,7 @@ export function statusText(job, crashTool) {
   const tool = TOOLS[crashTool]?.name.toLowerCase() || "paid lookup";
   switch (job.status) {
     case "running":
-      return ["Running", !now ? "Asking the agent on Nasiko…" : now.kind === "tool" ? `Step ${now.n}: ${TOOLS[now.tool]?.name || now.tool}` : `Step ${now.n}: the model is deciding what to do next`];
+      return ["Checking", !now ? "Waking the team…" : now.kind === "tool" ? `${agentOf(now) || "The agent"} is getting the ${(TOOLS[now.tool]?.name || now.tool).toLowerCase()}` : `${agentOf(now) || "The agent"} is deciding what to do next`];
     case "crashed":
       return ["The agent's process died", `Killed right after paying for the ${tool}, before Diagrid heard the step finished.`];
     case "restarting":
@@ -41,7 +59,7 @@ export function statusText(job, crashTool) {
     case "done":
       return job.recovered
         ? ["Recovered after a restart", "Same workflow, finished by a new process. Nothing was paid for twice."]
-        : ["Done", "Every step was checkpointed on Diagrid."];
+        : ["Done", "The verdict is below."];
     default:
       return ["The check failed", job.detail || "No detail from the server."];
   }

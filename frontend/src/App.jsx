@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { connect } from "./api";
 import Scene from "./Scene";
 import Results from "./Results";
-import { PRESETS, TOOLS, dur, isDown, isOver, sleep, statusText } from "./util";
+import Hood from "./Hood";
+import { PRESETS, addressFromUrl, dur, isDown, isOver, sleep, statusText } from "./util";
 
 const BEDS = [["0", "Studio"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]];
 const BATHS = ["1", "1.5", "2", "3"];
@@ -35,30 +36,6 @@ function Elapsed({ job }) {
   return <span className="elapsed">{dur(Math.max(0, (end - Date.parse(job.started)) / 1000))}</span>;
 }
 
-function Checkpoints({ job, crashN }) {
-  const steps = job.run?.steps || [], seen = new Set(steps.map(s => s.tool));
-  const pending = isOver(job) ? [] : Object.entries(TOOLS).filter(([k]) => !seen.has(k));
-  return (
-    <ol className="ticks">
-      {steps.map(s => {
-        if (s.kind !== "tool") return <li key={s.n} className={`tick model ${s.state}`} title={`Model call${s.seconds != null ? ` · ${s.seconds}s` : ""}`}><i /></li>;
-        const t = TOOLS[s.tool] || { name: s.tool };
-        let cls = s.state, line = s.state === "done" ? `${s.seconds}s` : s.state === "failed" ? "failed" : "running";
-        if (s.n === crashN) {
-          if (s.state === "running" && isDown(job)) { cls = "dead"; line = "died here"; }
-          else if (s.state === "running") line = "re-running";
-          else { cls = "resumed"; line = `died, resumed · ${s.seconds}s`; }
-        }
-        return <li key={s.n} className={`tick tool ${cls}`}><i /><b>{t.name}</b><span>{line}</span></li>;
-      })}
-      {pending.map(([k, t]) => [
-        <li key={k + "m"} className="tick model pending"><i /></li>,
-        <li key={k} className="tick tool pending"><i /><b>{t.name}</b><span>waiting</span></li>,
-      ])}
-    </ol>
-  );
-}
-
 export default function App() {
   const [conn, setConn] = useState(null);
   const [form, setForm] = useState({ address: PRESETS[0].address, rent: String(PRESETS[0].rent), beds: "0", baths: "1", crash: false });
@@ -68,6 +45,9 @@ export default function App() {
   const [error, setError] = useState("");
   const [settled, setSettled] = useState(false);
   const [data, setData] = useState(null);
+  const [link, setLink] = useState("");
+  const [linkNote, setLinkNote] = useState(null);
+  const [reading, setReading] = useState(false);
   const crash = useRef({ id: null, n: null });
   const resultsRef = useRef(null), heroRef = useRef(null);
 
@@ -160,80 +140,128 @@ export default function App() {
   }
 
   const set = patch => setForm(f => ({ ...f, ...patch }));
+
+  // Fill the form from a listing link. The address in the link itself goes in at once;
+  // the rent and rooms follow if the server can read the listing page.
+  const [lit, setLit] = useState([]);
+  const flash = names => { setLit(names); setTimeout(() => setLit([]), 1800); };
+  async function readLink(value = link) {
+    let url = value.trim();
+    if (!url || !conn || reading) return;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^\/+/, "");
+    let host = "";
+    try { host = new URL(url).hostname; } catch { /* not a link */ }
+    if (!host.includes(".")) return setLinkNote({ bad: true, text: "That doesn’t look like a link. Paste the listing’s web address." });
+    setLink(url);
+    const fromLink = addressFromUrl(url);
+    if (fromLink) { set({ address: fromLink }); flash(["address"]); }
+    setReading(true);
+    setLinkNote({ busy: true, text: fromLink ? "Got the address from the link. Reading the listing for the rent…" : "Reading the listing…" });
+    const r = (await conn.api.listing(url).catch(() => null)) || {};
+    const patch = {}, filled = [], fromPage = [];
+    const address = r.address || fromLink;
+    if (address) { patch.address = address; filled.push("address"); }
+    if (r.asking_rent) { patch.rent = String(Math.round(r.asking_rent)); filled.push("rent"); fromPage.push("rent"); }
+    else if (address) patch.rent = "";  // a new address with the last listing's rent would be a wrong check
+    if (r.bedrooms != null) { patch.beds = String(Math.min(4, Math.max(0, Math.round(r.bedrooms)))); filled.push("beds"); fromPage.push("bedrooms"); }
+    if (r.bathrooms != null) { patch.baths = BATHS.reduce((best, v) => (Math.abs(+v - r.bathrooms) < Math.abs(+best - r.bathrooms) ? v : best)); filled.push("baths"); fromPage.push("bathrooms"); }
+    set(patch);
+    flash(filled);
+    setReading(false);
+    const missing = [!address && "the address", !r.asking_rent && "the rent"].filter(Boolean);
+    setLinkNote(!filled.length
+      ? { bad: true, text: "Couldn’t read that listing. Fill it in below." }
+      : {
+        bad: missing.length > 0,
+        text: `Filled in ${filled.length === 1 ? "the address" : "what the listing shows"}.`
+          + (fromPage.length ? ` The ${fromPage.join(", ")} came from the listing page, so check ${fromPage.length > 1 ? "them" : "it"}.` : "")
+          + (missing.length ? ` Add ${missing.join(" and ")} below.` : ""),
+      });
+  }
+
   const crashTool = job?.run?.steps.find(s => s.n === crashN)?.tool;
   const [title, sub] = job ? statusText(job, crashTool) : [];
 
   return (
     <>
       <header className="mast">
-        <span className="mast-title">bedbuggin</span>
-        <span className="mast-sub">An agent that never pays for the same lookup twice</span>
-        <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
-          {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko` : "Sample data · server not connected"}
-        </span>
+        <div className="mast-top">
+          <span>San Francisco, Calif.</span>
+          <span>Durable Agents Hack Day · December 11, 2026</span>
+          <span className={`conn ${conn ? (conn.live ? "live" : "mock") : ""}`}>
+            {!conn ? "connecting…" : conn.live ? `Live · agent “${conn.agent}” on Nasiko` : "Sample data · server not connected"}
+          </span>
+        </div>
+        <div className="mast-title">bedbuggin</div>
+        <div className="mast-sub">Three agents check the rent, the bed bugs and the web, and never pay for the same lookup twice</div>
       </header>
 
       <main>
         <section className="hero" ref={heroRef}>
-          <figure className="stage">
-            <Scene job={job} crashN={crashN} onSettled={() => setSettled(true)} />
-          </figure>
-
-          {job && (
-            <div className="run">
-              <div className={`status ${job.status}`} aria-live="polite">
-                <span className="pulse" />
-                <div><strong>{title}</strong><span>{sub}</span></div>
-                <Elapsed job={job} />
-              </div>
-              <div>
-                <Checkpoints job={job} crashN={crashN} />
-                <p className="wf">Checkpointed on Diagrid Catalyst{job.workflow_id && <>{job.crash ? " · same workflow before and after the crash" : ""} · <code>{job.workflow_id}</code></>}</p>
-              </div>
-            </div>
-          )}
-
           <div className="ask">
-            <div className="ask-head">
-              <h1>Is this apartment a rip-off?</h1>
-              <p className="lede">Enter a San Francisco listing. One agent runs five errands and comes back with a verdict and a receipt.</p>
-            </div>
+            <h1>Is this apartment a rip-off?</h1>
+            <p className="lede">Paste a San Francisco listing, or type it in. Three agents buy the property record and a rent estimate, check bed bug complaints and the web, and come back with a verdict.</p>
             <form onSubmit={submit} noValidate>
-              <label className="field f-address">
+              <div className="linkrow">
+                <label className="field">
+                  <span>Paste a listing link</span>
+                  <input type="text" inputMode="url" className="linkinput" value={link} placeholder="https://… Craigslist, Zillow, Apartments.com"
+                    onChange={e => setLink(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); readLink(); } }}
+                    onPaste={e => { const t = e.clipboardData.getData("text"); if (/^https?:\/\//i.test(t.trim())) { e.preventDefault(); setLink(t.trim()); readLink(t); } }} />
+                </label>
+                <button type="button" className="ghost" onClick={() => readLink()} disabled={!link.trim() || reading}>{reading ? "Reading…" : "Fill in"}</button>
+                <p className={`linknote${linkNote?.bad ? " bad" : ""}${linkNote?.busy ? " busy" : ""}`} aria-live="polite">{linkNote ? linkNote.text : "or fill it in yourself:"}</p>
+              </div>
+              <label className={`field${lit.includes("address") ? " lit" : ""}`}>
                 <span>Address</span>
                 <input type="text" value={form.address} onChange={e => set({ address: e.target.value })} placeholder="640 Eddy St, San Francisco, CA 94109" autoComplete="off" />
               </label>
-              <label className="field f-rent">
-                <span>Rent, $ a month</span>
-                <input type="number" min="1" step="1" inputMode="numeric" value={form.rent} onChange={e => set({ rent: e.target.value })} placeholder="2300" />
-              </label>
-              <fieldset className="field">
-                <legend>Bedrooms</legend>
-                <div className="seg">
-                  {BEDS.map(([v, l]) => <label key={v}><input type="radio" name="beds" value={v} checked={form.beds === v} onChange={() => set({ beds: v })} />{l}</label>)}
-                </div>
-              </fieldset>
-              <fieldset className="field">
-                <legend>Bathrooms</legend>
-                <div className="seg">
-                  {BATHS.map(v => <label key={v}><input type="radio" name="baths" value={v} checked={form.baths === v} onChange={() => set({ baths: v })} />{v}</label>)}
-                </div>
-              </fieldset>
-              <button className="go" type="submit" disabled={busy || !conn}>{busy ? "Checking…" : "Check this apartment"}</button>
               <div className="presets">
-                <span>Try</span>
                 {PRESETS.map(p => (
                   <button type="button" key={p.address} onClick={() => set({ address: p.address, rent: String(p.rent), beds: p.beds, baths: p.baths })}>{p.address.split(",")[0]}</button>
                 ))}
               </div>
-              <label className="kill">
-                <input type="checkbox" checked={form.crash} onChange={e => set({ crash: e.target.checked })} />
-                <span><b>Kill the agent mid-run</b> <small>Its process dies right after it pays for the rent estimate. Watch it recover.</small></span>
+              <label className={`field${lit.includes("rent") ? " lit" : ""}`}>
+                <span>Asking rent, dollars a month</span>
+                <input type="number" min="1" step="1" inputMode="numeric" value={form.rent} onChange={e => set({ rent: e.target.value })} placeholder="2300" />
               </label>
+              <div className="pair">
+                <fieldset className={`field${lit.includes("beds") ? " lit" : ""}`}>
+                  <legend>Bedrooms</legend>
+                  <div className="seg">
+                    {BEDS.map(([v, l]) => <label key={v}><input type="radio" name="beds" value={v} checked={form.beds === v} onChange={() => set({ beds: v })} />{l}</label>)}
+                  </div>
+                </fieldset>
+                <fieldset className={`field${lit.includes("baths") ? " lit" : ""}`}>
+                  <legend>Bathrooms</legend>
+                  <div className="seg">
+                    {BATHS.map(v => <label key={v}><input type="radio" name="baths" value={v} checked={form.baths === v} onChange={() => set({ baths: v })} />{v}</label>)}
+                  </div>
+                </fieldset>
+              </div>
               {error && <p className="form-error" role="alert">{error}</p>}
+              <button className="go" type="submit" disabled={busy || !conn}>{busy ? "Checking…" : "Check this apartment"}</button>
             </form>
           </div>
+
+          <figure className="stage">
+            <Scene job={job} crashN={crashN} onSettled={() => setSettled(true)} />
+            <figcaption>
+              {!job ? (
+                <p className="idle">Three agents, one small bug each. Every errand is a lookup: out to the source, and back with what it found.</p>
+              ) : (
+                <div className={`status ${job.status}`} aria-live="polite">
+                  <span className="pulse" />
+                  <div><strong>{title}</strong><span>{sub}</span></div>
+                  <Elapsed job={job} />
+                </div>
+              )}
+            </figcaption>
+          </figure>
         </section>
+
+        <Hood job={job} crashN={crashN} data={data} crash={form.crash} setCrash={v => set({ crash: v })} busy={busy} />
 
         <div ref={resultsRef}>
           {show && <Results data={data} job={job} body={body} live={conn.live} />}

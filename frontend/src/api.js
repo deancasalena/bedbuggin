@@ -20,6 +20,8 @@ function liveApi(base) {
     job: id => get("/api/job/" + encodeURIComponent(id)),
     caseFile: (address, rent) => get(`/api/case?address=${encodeURIComponent(address)}&asking_rent=${encodeURIComponent(rent)}`),
     trace: session => get("/api/trace?session=" + encodeURIComponent(session)),
+    // Reading a listing page can be slow or refused: give up after 20 seconds and keep what the link gave.
+    listing: async link => (await fetch(base + "/api/listing?url=" + encodeURIComponent(link), { cache: "no-store", signal: AbortSignal.timeout(20000) })).json(),
   };
 }
 
@@ -55,18 +57,26 @@ function sampleApi() {
         job.answer = c.body.crash ? sampleDone.answer : sampleDone.answer.replace(/^↻[^\n]*\n\n/, "");
         if (c.body.crash) job.recovered = true;
       }
-      if (t > 1.5) job.run = {
-        workflow_id: sampleDone.workflow_id, status: finished ? "completed" : "running",
-        steps: c.sched.filter(x => t >= x.a).map(x => t >= x.b
+      if (t > 1.5) {
+        const steps = c.sched.filter(x => t >= x.a).map(x => t >= x.b
           ? { ...x.s, started: at(c, x.a), finished: at(c, x.b), seconds: x.seconds, state: "done" }
-          : { ...x.s, started: at(c, x.a), finished: null, seconds: null, state: "running" }),
-      };
+          : { ...x.s, started: at(c, x.a), finished: null, seconds: null, state: "running" });
+        const agents = (sampleDone.run.agents || []).map(a => {
+          const mine = steps.filter(x => x.agent === a.name), all = c.sched.filter(x => x.s.agent === a.name).length;
+          const complete = mine.length === all && mine.every(x => x.state === "done");
+          return { ...a, steps: mine.length, status: complete ? "completed" : mine.length ? "running" : "waiting" };
+        });
+        job.run = { workflow_id: sampleDone.workflow_id, status: finished ? "completed" : "running", agents, steps };
+      }
       return job;
     },
     caseFile: async () => sampleCase,
     trace: async () => sampleTrace,
+    listing: async () => null,
   };
 }
+
+export const SAMPLE = { address: sampleCase.listing?.address, rent: sampleCase.listing?.asking_rent };
 
 export async function connect() {
   const base = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(params.get("api") || "") ? params.get("api") : "";
