@@ -171,23 +171,26 @@ def case_file(address: str) -> dict[str, Any]:
         "MATCH (:Listing {id: $lid})-[:MENTIONED_IN]->(w:WebPage) RETURN w.title AS title, w.url AS url, w.published AS published, w.excerpt AS excerpt",
         {"lid": lid},
     )
+    same_building = listing.pop("bedbugs_same_building", None) or sum(1 for b in bugs if b["same_building"])
     return {
         "listing": listing, "owners": owners, "comparables": comps,
         "bed_bug_complaints": {
-            "same_building": listing.pop("bedbugs_same_building", None) or sum(1 for b in bugs if b["same_building"]),
+            "same_building": same_building,
             "nearby_total": listing.pop("bedbugs_nearby", None) or len(bugs),
             "within_metres": listing.pop("bedbugs_radius_m", None),
             "most_recent": listing.pop("bedbugs_most_recent", None) or (bugs[0]["date"] if bugs else None),
             "reports_shown": bugs[:8],
         },
         "web": pages,
-        "verdict": verdict(listing, comps, bugs),
+        "verdict": verdict(listing, comps, bugs, same_building),
         "receipt": ledger.receipt(address),
     }
 
 
-def verdict(listing: dict[str, Any], comps: list[dict[str, Any]], bugs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Plain arithmetic, so the same facts always give the same answer."""
+def verdict(listing: dict[str, Any], comps: list[dict[str, Any]], bugs: list[dict[str, Any]],
+            same_building: int | None = None) -> dict[str, Any]:
+    """Plain arithmetic, so the same facts always give the same answer.
+    `same_building` is the lookup's total when known; `bugs` is a capped list."""
     asking, estimate = listing.get("asking_rent"), listing.get("estimate")
     comp_rents = [c["rent"] for c in comps if c.get("rent")]
     out: dict[str, Any] = {"comparable_median": median(comp_rents) if comp_rents else None}
@@ -204,7 +207,8 @@ def verdict(listing: dict[str, Any], comps: list[dict[str, Any]], bugs: list[dic
         call = "GOOD DEAL"
     else:
         call = "FAIR"
-    same_building = sum(1 for b in bugs if b["same_building"])
+    if same_building is None:
+        same_building = sum(1 for b in bugs if b["same_building"])
     if same_building:
         out["bed_bug_warning"] = f"{same_building} bed bug complaint(s) on record at this building"
     return {**out, "call": call,
