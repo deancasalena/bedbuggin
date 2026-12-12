@@ -36,14 +36,16 @@ export function statusText(job, crashTool) {
     case "running":
       return ["Checking", !now ? "Waking the team…" : now.kind === "tool" ? `${agentOf(now) || "The agent"} is getting the ${(TOOLS[now.tool]?.name || now.tool).toLowerCase()}` : `${agentOf(now) || "The agent"} is deciding what to do next`];
     case "crashed":
-      return ["The agent's process died", `Killed right after paying for the ${tool}, before Diagrid heard the step finished.`];
+      if (!steps.some(s => s.kind === "tool" && s.tool === crashTool && s.state === "done"))
+        return ["The agent's process died", `Killed as the ${tool} step started, after both paid lookups had finished. Nasiko is restarting the container; Diagrid is holding the workflow.`];
+    // falls through: the new process is up and working
     case "restarting":
       if (steps.some(s => s.kind === "tool" && s.tool === crashTool && s.state === "done"))
         return ["The new process picked up the workflow", "Steps that had finished were replayed from Diagrid's history, not run again."];
       return ["Nasiko is restarting the container", "Diagrid is holding the workflow. The new process picks it up from the last checkpoint."];
     case "done":
       return job.recovered
-        ? ["Recovered after a restart", "Same workflow, finished by a new process. Nothing was paid for twice."]
+        ? ["Recovered after a restart", "Same workflow, finished by a new process. Diagrid did not re-run the finished steps, so nothing was bought twice."]
         : ["Done", "The verdict is below."];
     default:
       return ["The check failed", job.detail || "No detail from the server."];
