@@ -86,7 +86,9 @@ export default function App() {
       try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* nothing saved */ }
       if (!saved?.id) return;
       const j = await c.api.job(saved.id).catch(() => null);
-      if (off || !j || j.error) return localStorage.removeItem(SAVED);
+      // Only a run still in progress is picked back up. A finished or failed one is history:
+      // the page opens clean.
+      if (off || !j || j.error || isOver(j)) return localStorage.removeItem(SAVED);
       const b = saved.body;
       setForm({ address: b.address, rent: String(b.asking_rent), beds: String(b.bedrooms ?? ""), baths: String(b.bathrooms ?? ""), crash: !!b.crash });
       begin(j, b);
