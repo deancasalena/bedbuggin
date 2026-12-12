@@ -247,3 +247,13 @@ td:last-child, th:last-child { padding-right: 0; }
 .stepper li.bad { color: var(--red); } .stepper li.bad i { border-color: var(--red); } .stepper li.done.bad i { background: var(--red); color: var(--paper); }
 .fresh { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); cursor: pointer; }
 .fresh input { margin-top: 3px; accent-color: var(--ink); } .fresh b { color: var(--ink); }
+
+/* Under the hood is always open: a heading, not a toggle */
+.hood .hood-head { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 14px; flex-wrap: wrap; }
+/* the kill run is the main action; the plain check sits small underneath */
+.actions { flex-direction: column; align-items: stretch; }
+.actions .go { flex: 0 0 auto; }
+.go.kill { background: var(--red); color: var(--paper); border-color: var(--red); }
+.go.kill:hover:not(:disabled) { background: #8a1730; color: var(--paper); }
+.go.small { align-self: flex-start; font: 500 14px var(--sans); padding: 7px 14px; background: var(--paper); color: var(--ink); border-color: var(--hair); }
+.go.small:hover:not(:disabled) { background: #eef0f2; }

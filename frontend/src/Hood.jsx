@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import Graph from "./Graph";
 import { AGENTS, TOOLS, agentOf, cents, clock, isDown, safeUrl } from "./util";
 
@@ -147,17 +146,14 @@ function Trace({ t }) {
 }
 
 export default function Hood({ job, crashN, data }) {
-  const [open, setOpen] = useState(() => localStorage.getItem("bb.hood") === "1");
-  // A run opens the panel: the process is the thing to watch.
-  useEffect(() => { if (job?.id) setOpen(true); }, [job?.id]);
   const c = data?.caseFile?.found ? data.caseFile : null;
   return (
-    <details className="hood" open={open} onToggle={e => { setOpen(e.currentTarget.open); localStorage.setItem("bb.hood", e.currentTarget.open ? "1" : "0"); }}>
-      <summary>
+    <section className="hood">
+      <div className="hood-head">
         <span className="hood-title">Under the hood</span>
         <span className="hood-sub">For the hackathon judges: how the run survives a crash, and what it cost</span>
         <span className="hood-tags"><i>CrewAI</i><i>Diagrid Catalyst</i><i>Relate by Neo4j</i><i>Nasiko</i></span>
-      </summary>
+      </div>
       <div className="hood-body">
         <Card title="Crash test" by="Nasiko restarts it · Diagrid resumes it" wide>
           <p className="h-note" style={{ marginBottom: 0 }}><b>“Check and kill agent mid-run”</b> runs the same check, and the agent’s process exits after both paid lookups have finished, as the next agent’s first step starts. Nasiko restarts the container and Diagrid hands the same workflow to the new process. The finished steps, paid lookups included, are replayed from Diagrid’s history and not run again; the app does no deduplication of its own. The kill is ours (the agent exits on purpose, like an out-of-memory kill); the restart and the recovery are real.</p>
@@ -175,6 +171,6 @@ export default function Hood({ job, crashN, data }) {
           {c ? <Graph graph={c.graph || { nodes: [], edges: [] }} /> : <p className="h-empty">The graph appears when the run finishes.</p>}
         </Card>
       </div>
-    </details>
+    </section>
   );
 }

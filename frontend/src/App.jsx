@@ -194,7 +194,7 @@ export default function App() {
       <main>
         <section className="hero" ref={heroRef}>
           <div className="ask">
-            <h1>Is this apartment a <span className="q">rip-off?</span></h1>
+            <h1>Is this apartment <span className="q">crazy?</span></h1>
             <p className="lede">Enter a San Francisco listing. Three agents buy the property record and a rent estimate, check bed bug complaints and the web, and come back with a verdict.</p>
             <form onSubmit={submit} noValidate>
               <label className="field">
@@ -233,13 +233,19 @@ export default function App() {
               )}
               {error && <p className="form-error" role="alert">{error}</p>}
               <div className="actions">
-                <button className="go" type="submit" disabled={!conn || (busy && !(conn.loginRequired && !signedIn))}>
-                  {busy ? (conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…") : "Check this apartment"}
-                </button>
-                {!busy && (
-                  <button className="go kill" type="button" disabled={!conn} onClick={e => submit(e, true)}>
-                    Check and kill agent mid-run
+                {busy ? (
+                  <button className="go" type="submit" disabled={!conn || !(conn.loginRequired && !signedIn)}>
+                    {conn?.loginRequired && !signedIn ? "Sign in again" : "Checking…"}
                   </button>
+                ) : (
+                  <>
+                    <button className="go kill" type="button" disabled={!conn} onClick={e => submit(e, true)}>
+                      Check and kill agent mid-run
+                    </button>
+                    <button className="go small" type="submit" disabled={!conn}>
+                      Check this apartment
+                    </button>
+                  </>
                 )}
               </div>
             </form>
